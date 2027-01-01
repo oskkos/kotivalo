@@ -23,6 +23,8 @@ export interface EmailSectionItem {
 /** A headed list after the paragraphs, e.g. a flat's reminders. */
 export interface EmailSection {
   heading: string
+  /** Running text between the heading and the list. */
+  paragraphs?: string[]
   items: EmailSectionItem[]
 }
 
@@ -67,24 +69,41 @@ function assertHttpUrl(url: string): void {
   }
 }
 
-function sectionText({ heading, items }: EmailSection): string {
+function sectionText({
+  heading,
+  paragraphs = [],
+  items,
+}: EmailSection): string {
   return [
     heading,
+    ...paragraphs,
     ...items.map(({ text, link }) =>
       link ? `- ${text}\n  ${link.label}: ${link.url}` : `- ${text}`,
     ),
   ].join('\n')
 }
 
-function sectionHtml({ heading, items }: EmailSection): string {
+function sectionHtml({
+  heading,
+  paragraphs = [],
+  items,
+}: EmailSection): string {
   const item = ({ text, link }: EmailSectionItem) =>
     `<li style="margin:0 0 12px">${escapeHtml(text)}${
       link
         ? `<br><a href="${escapeHtml(link.url)}" style="color:${colors.plum};font-weight:800">${escapeHtml(link.label)}</a>`
         : ''
     }</li>`
+  const text = paragraphs.map(
+    (value) =>
+      `<p style="margin:0 0 12px;font-size:16px;line-height:1.5">${escapeHtml(value)}</p>`,
+  )
+  const list =
+    items.length > 0
+      ? `<ul style="margin:0 0 16px;padding-left:20px;font-size:16px;line-height:1.5">${items.map(item).join('')}</ul>`
+      : ''
   return `<h2 style="margin:24px 0 8px;font-size:18px;line-height:1.3">${escapeHtml(heading)}</h2>
-<ul style="margin:0 0 16px;padding-left:20px;font-size:16px;line-height:1.5">${items.map(item).join('')}</ul>`
+${text.join('')}${list}`
 }
 
 export function renderEmail(content: EmailContent): EmailMessage {

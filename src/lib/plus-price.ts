@@ -1,7 +1,8 @@
 // What Kotivalo Plus costs, in integer cents. The purchase page shows these
 // and the server charges exactly these, so the two can't differ (openspec:
-// plus-subscription, design decision 3). An existing subscriber keeps the
-// price they bought at; the account page shows the amount stored from the
+// plus-subscription, design decision 3). A change here is for new
+// subscriptions: a running one keeps its price until it is changed as the
+// terms of sale allow, and the account page shows the amount stored from the
 // payment provider, not these constants.
 
 /** The monthly price in cents (4,90 €). */

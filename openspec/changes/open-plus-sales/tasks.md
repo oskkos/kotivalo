@@ -18,10 +18,11 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 ## 3. The order confirmation and the purchase page
 
-- [ ] 3.1 The two sections as text in the order confirmation, taken from the content (design decision 5), before the filled-in form. Unit tests in three languages: the same words as the content, one form, links with their address.
-- [ ] 3.2 Playwright: "The confirmation arrives after buying" also reads the terms of sale from the test inbox.
-- [ ] 3.3 "At the same price" replaced on the purchase page, the payment page (`plus_checkout_terms`) and in the order confirmation with the text in design.md, in three languages, and the comment on existing subscribers in `plus-price.ts` corrected. Tests for both scenarios. Check in the sandbox that the payment page accepts the longer text.
-- [ ] 3.4 `/plus`: the line with the link to `/terms#myyntiehdot` and the liability for defects, messages in three languages. Component and Playwright tests. Look at it at 390 × 844 and 1280 × 800.
+- [x] 3.1 The two sections as text in the order confirmation, taken from the content (design decision 5), before the filled-in form. Unit tests in three languages: the same words as the content, one form, links with their address.
+- [x] 3.2 Playwright: "The confirmation arrives after buying" also reads the terms of sale from the test inbox.
+- [x] 3.3 "At the same price" replaced on the purchase page, the payment page (`plus_checkout_terms`) and in the order confirmation with the text in design.md, in three languages, and the comment on existing subscribers in `plus-price.ts` corrected. Tests for both scenarios.
+- [x] 3.4 `/plus`: the line with the link to `/terms#myyntiehdot` and the liability for defects, messages in three languages. Component and Playwright tests. Look at it at 390 × 844 and 1280 × 800.
+- [ ] 3.5 Check in the sandbox that the payment page accepts the longer text of 3.3 (needs the owner's sandbox key, with 1.3).
 
 ## 4. The privacy notice
 

@@ -182,6 +182,17 @@ export function PurchasePage(props: { onBack: () => void; seller?: Seller }) {
             {m.legal_terms_link()}
           </Link>
         </Stack>
+        <Stack>
+          <Typography variant="body2">
+            {m.plus_purchase_sale_terms()}
+          </Typography>
+          <Link
+            href="/terms#myyntiehdot"
+            sx={{ alignSelf: 'flex-start', fontWeight: 800, py: 1.25 }}
+          >
+            {m.plus_purchase_sale_terms_link()}
+          </Link>
+        </Stack>
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
         <Button
           size="large"

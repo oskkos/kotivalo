@@ -1,7 +1,8 @@
 // The order confirmation (openspec: plus-subscription, "The order
 // confirmation email"): what distance selling requires on a durable medium:
 // what was bought, how it renews and ends, the right to withdraw, what Plus
-// includes, the seller, where to take a dispute, and the model withdrawal form
+// includes, the seller, where to take a dispute, the terms of sale and the
+// withdrawal instructions as text (legal-sections.ts), and the model withdrawal form
 // (lib/withdrawal-form.ts). The layout's footer has the terms of use.
 import { addDays, isoDateInFinland } from '#/lib/dates'
 import { formatDate, formatDay } from '#/lib/format'
@@ -14,6 +15,7 @@ import type { Locale } from '#/paraglide/runtime.js'
 import type { EmailMessage } from '#/server/email/email'
 import { renderEmail, type EmailSection } from '#/server/email/layout'
 import { plusBenefits } from './benefits'
+import { saleTermsSections } from './legal-sections'
 import { plusPriceText } from './price-text'
 import { sellerLines } from './seller-lines'
 import { WITHDRAWAL_RIGHT_DAYS } from './state'
@@ -72,6 +74,7 @@ export function orderConfirmationEmail(options: {
         heading: m.plus_seller_heading({}, { locale }),
         items: sellerLines(seller, locale).map((text) => ({ text })),
       },
+      ...saleTermsSections({ locale, appUrl, seller }),
       formSection(seller, options.startedAt, locale),
     ],
     action: {

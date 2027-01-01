@@ -36,6 +36,22 @@ describe("The seller's details", () => {
 })
 
 describe('The purchase page', () => {
+  test('the terms of sale and the liability for defects are above the button', () => {
+    render(<PurchasePage onBack={vi.fn()} />)
+
+    const link = screen.getByRole('link', {
+      name: 'Terms of sale of Kotivalo Plus',
+    })
+    const liability = screen.getByText(/The statutory liability for defects/)
+    const button = screen.getByRole('button', { name: 'Get Kotivalo Plus' })
+    expect(link).toHaveAttribute('href', '/terms#myyntiehdot')
+    for (const part of [link, liability]) {
+      expect(
+        part.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    }
+  })
+
   test('the reason is tied to the checkbox for a screen reader', async () => {
     const user = userEvent.setup()
     render(<PurchasePage onBack={vi.fn()} />)
