@@ -155,15 +155,22 @@ test.describe('The purchase page', () => {
     ).not.toBeChecked()
     const terms = page.getByText(/^Tilaus uusiutuu .*14 päivän kuluessa/)
     const buy = page.getByRole('button', { name: 'Hanki Kotivalo Plus' })
-    const coming = page.getByRole('region', { name: 'Tulossa Plussaan' })
+    const payment = page.getByText(/^Maksat kortilla/)
+    const accept = page.getByRole('checkbox', {
+      name: 'Olen lukenut käyttöehdot ja hyväksyn ne',
+    })
+    await expect(accept).not.toBeChecked()
+    const seller = page.getByRole('region', { name: 'Myyjä' })
     const tops = await Promise.all(
-      [terms, buy, coming].map(async (part) => (await part.boundingBox())?.y),
+      [terms, payment, accept, buy, seller].map(
+        async (part) => (await part.boundingBox())?.y,
+      ),
     )
     expect(tops).toEqual([...tops].sort((a, b) => (a ?? 0) - (b ?? 0)))
     await checkBothSchemes(page, testInfo, 'purchase page')
   })
 
-  test('Receipt reading is a benefit, not coming', async ({ page }) => {
+  test('Receipt reading is a benefit', async ({ page }) => {
     await annika(page)
     await page.goto('/plus')
     await waitForHydration(page)
@@ -172,8 +179,43 @@ test.describe('The purchase page', () => {
       page.getByText('Receipt and charge invoice reading', { exact: true }),
     ).toBeVisible()
     await expect(page.getByText('Up to 20 pages are read a day.')).toBeVisible()
-    const coming = page.getByRole('region', { name: 'Coming to Plus' })
-    await expect(coming).not.toContainText(/receipt/i)
+  })
+
+  test('Buying needs accepting the terms', async ({ page }) => {
+    await annika(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+    const buy = page.getByRole('button', { name: 'Get Kotivalo Plus' })
+
+    await buy.click()
+
+    await expect(page).toHaveURL(/\/plus$/)
+    await expect(
+      page.getByText('Accept the terms of use before you subscribe.'),
+    ).toBeVisible()
+    await page
+      .getByRole('checkbox', {
+        name: 'I have read and accept the terms of use',
+      })
+      .check()
+    await buy.click()
+    await expect(
+      page.getByRole('heading', { name: 'Fake payment page' }),
+    ).toBeVisible()
+  })
+
+  test('No coming features on the purchase page', async ({ page }) => {
+    await annika(page)
+    await useFinnish(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+
+    await expect(
+      page.getByRole('heading', { name: 'Kotivalo Plus' }),
+    ).toBeVisible()
+    for (const coming of [/Tulossa Plussaan/, /vuokrasopimu/i, /näkymä/i]) {
+      await expect(page.getByRole('main')).not.toContainText(coming)
+    }
   })
 
   test('Tax questions are a benefit', async ({ page }) => {
@@ -221,6 +263,20 @@ test.describe('The purchase page', () => {
     await page.goto('/plus')
 
     await expect(page).toHaveURL(/\/sign-in/)
+  })
+})
+
+test.describe("The seller's details", () => {
+  test('The purchase page names the seller', async ({ page }) => {
+    await annika(page)
+    await useFinnish(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+
+    const seller = page.getByRole('region', { name: 'Myyjä' })
+    for (const part of ['Oskari Kosonen', '3675431-4', 'tuki@kotivalo.app']) {
+      await expect(seller).toContainText(part)
+    }
   })
 })
 

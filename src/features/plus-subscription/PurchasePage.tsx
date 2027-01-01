@@ -1,10 +1,12 @@
 // /plus: buying Kotivalo Plus (openspec: plus-subscription, "The purchase
 // page"; the layout was agreed in #185): the benefits, the price as two
-// choices, the terms above the button, and what is coming in a card of its
-// own.
+// choices, the terms and their checkbox above the button, and the seller. It
+// sells only what Plus has now.
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
+import Checkbox from '@mui/material/Checkbox'
 import FormControlLabel from '@mui/material/FormControlLabel'
+import FormHelperText from '@mui/material/FormHelperText'
 import Link from '@mui/material/Link'
 import Radio from '@mui/material/Radio'
 import RadioGroup from '@mui/material/RadioGroup'
@@ -21,12 +23,15 @@ import {
   plusYearlySaving,
   type PlusInterval,
 } from '#/lib/plus-price'
+import { reasonText } from '#/lib/reasons'
+import { SELLER, type Seller } from '#/lib/seller'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
 import { getLocale } from '#/paraglide/runtime.js'
 import { plusBenefits } from './benefits'
 import { startPlusPurchase } from './functions'
+import { sellerLines } from './seller-lines'
 import { SubscriptionHeader } from './SubscriptionHeader'
 import { useProviderPage } from './use-provider-page'
 
@@ -72,12 +77,17 @@ function PriceChoice(props: {
   )
 }
 
-export function PurchasePage(props: { onBack: () => void }) {
+export function PurchasePage(props: { onBack: () => void; seller?: Seller }) {
+  const { seller = SELLER } = props
   const [interval, setInterval] = useState<PlusInterval>('year')
+  const [accepted, setAccepted] = useState(false)
+  const [refused, setRefused] = useState(false)
   const priceId = useId()
-  const comingId = useId()
+  const sellerId = useId()
+  const reasonId = useId()
+  const missing = refused && !accepted
   const { busy, alert, go } = useProviderPage(() =>
-    startPlusPurchase({ data: { interval } }),
+    startPlusPurchase({ data: { interval, termsAccepted: true } }),
   )
 
   return (
@@ -140,50 +150,63 @@ export function PurchasePage(props: { onBack: () => void }) {
           </RadioGroup>
         </Stack>
         <Typography variant="body2">{m.plus_purchase_terms()}</Typography>
+        <Typography variant="body2">{m.plus_purchase_payment()}</Typography>
+        <Stack>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={accepted}
+                onChange={(event) => {
+                  setAccepted(event.target.checked)
+                }}
+                slotProps={{
+                  input: {
+                    'aria-invalid': missing,
+                    'aria-describedby': missing ? reasonId : undefined,
+                  },
+                }}
+              />
+            }
+            label={m.plus_purchase_accept()}
+            sx={{ minHeight: 44, mr: 0 }}
+          />
+          {missing ? (
+            <FormHelperText id={reasonId} error role="alert">
+              {reasonText('terms_not_accepted').text}
+            </FormHelperText>
+          ) : null}
+          <Link
+            href="/terms"
+            sx={{ alignSelf: 'flex-start', fontWeight: 800, py: 1.25 }}
+          >
+            {m.legal_terms_link()}
+          </Link>
+        </Stack>
         {alert === undefined ? null : <ReasonAlert reason={alert} />}
         <Button
           size="large"
           loading={busy}
           loadingPosition="start"
           onClick={() => {
+            if (!accepted) {
+              setRefused(true)
+              return
+            }
             void go()
           }}
           sx={{ minHeight: 56, fontSize: 17 }}
         >
           {m.plus_buy()}
         </Button>
-        <Link
-          href="/terms"
-          sx={{ alignSelf: 'center', fontWeight: 800, py: 1.25 }}
-        >
-          {m.legal_terms_link()}
-        </Link>
-        <Stack
-          component="section"
-          aria-labelledby={comingId}
-          sx={{
-            gap: 1,
-            bgcolor: 'background.paper',
-            border: `1px dashed ${roles.line.dashed}`,
-            borderRadius: `${String(radii.card)}px`,
-            p: 2,
-          }}
-        >
-          <Typography id={comingId} variant="h3" component="h2">
-            {m.plus_coming_title()}
+        <Stack component="section" aria-labelledby={sellerId} sx={{ gap: 0.5 }}>
+          <Typography id={sellerId} variant="h3" component="h2">
+            {m.plus_seller_heading()}
           </Typography>
-          <Box component="ul" sx={{ m: 0, pl: 2.5 }}>
-            {[m.front_page_coming_lease(), m.front_page_coming_tenant()].map(
-              (text) => (
-                <Typography component="li" key={text} variant="body2">
-                  {text}
-                </Typography>
-              ),
-            )}
-          </Box>
-          <Typography variant="body2" color="text.secondary">
-            {m.plus_coming_note()}
-          </Typography>
+          {sellerLines(seller, getLocale()).map((line) => (
+            <Typography key={line} variant="body2" color="text.secondary">
+              {line}
+            </Typography>
+          ))}
         </Stack>
       </Stack>
     </Page>

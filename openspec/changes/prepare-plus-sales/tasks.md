@@ -25,11 +25,11 @@ The PR is a draft until group 5. Selling stays closed in production throughout (
 
 ## 4. The purchase page
 
-- [ ] 4.1 `termsAccepted: true` in `startPurchaseInput`; the reason `terms_not_accepted` in `src/lib/reasons.ts` with its messages.
-- [ ] 4.2 The checkbox with the link to the terms, the line about paying by card, and the seller's section on `/plus`; the *Tulossa Plussaan* card and the `plus_coming_*` messages removed. Messages in three languages through the `translate` skill. Component tests: the seller's address and phone number; the reason under the checkbox, tied to it for a screen reader.
-- [ ] 4.3 Checkout opened with cards only and without Link (design decision 6); adapter test "Only cards are offered".
-- [ ] 4.4 `openPayment()` in `e2e/support/payments.ts` ticks the checkbox. Playwright: buying needs accepting the terms, no coming features, the seller named, both prices; the axe scan of `/plus` in both colour schemes. Look at the page at 390 × 844 and 1280 × 800.
-- [ ] 4.5 `docs/agents/current-state.md`, and `docs/guide/not-in-guide.json` for "The seller's details" (not on sale yet; the change that opens selling writes the guide's page). `pnpm guide:check`.
+- [x] 4.1 `termsAccepted: true` in `startPurchaseInput`; the reason `terms_not_accepted` in `src/lib/reasons.ts` with its messages.
+- [x] 4.2 The checkbox with the link to the terms, the line about paying by card, and the seller's section on `/plus`; the *Tulossa Plussaan* card and the `plus_coming_*` messages removed. Messages in three languages through the `translate` skill. Component tests: the seller's address and phone number; the reason under the checkbox, tied to it for a screen reader.
+- [x] 4.3 Checkout opened with cards only and without Link (design decision 6); adapter test "Only cards are offered".
+- [x] 4.4 `openPayment()` in `e2e/support/payments.ts` ticks the checkbox. Playwright: buying needs accepting the terms, no coming features, the seller named, both prices; the axe scan of `/plus` in both colour schemes. Look at the page at 390 × 844 and 1280 × 800.
+- [x] 4.5 `docs/agents/current-state.md`, and `docs/guide/not-in-guide.json` for "The seller's details" (not on sale yet; the change that opens selling writes the guide's page). `pnpm guide:check`.
 
 ## 5. Try it against Stripe's sandbox
 

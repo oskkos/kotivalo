@@ -241,6 +241,11 @@
   },
   {
     "spec": "plus-subscription",
+    "name": "The seller's details",
+    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+  },
+  {
+    "spec": "plus-subscription",
     "name": "Where Kotivalo Plus is sold",
     "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
   },

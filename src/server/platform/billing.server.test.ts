@@ -177,6 +177,25 @@ describe('createStripeBilling requests', () => {
     )
   })
 
+  test('Only cards are offered', async () => {
+    const { billing, calls } = billingWith(
+      json(newSession),
+      json({ data: [newSession] }),
+    )
+
+    await billing.openCheckout({
+      customerId: 'cus_1',
+      interval: 'year',
+      locale: 'fi',
+      successUrl: 'https://app.test/plus/ready',
+      cancelUrl: 'https://app.test/plus',
+    })
+
+    const { body } = calls[0]
+    expect(body.get('allowed_payment_method_types[0]')).toBe('card')
+    expect(body.get('wallet_options[link][display]')).toBe('never')
+  })
+
   test('two starts at the same time leave one open payment page', async () => {
     // Stripe's sessions, as its API lists, creates and expires them.
     const sessions: { id: string; created: number; status: string }[] = []
