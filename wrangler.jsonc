@@ -118,6 +118,8 @@
           "BETTER_AUTH_SECRET",
           "MISTRAL_API_KEY",
           "RESEND_API_KEY",
+          "STRIPE_SECRET_KEY",
+          "STRIPE_WEBHOOK_SECRET",
           "VAPID_PRIVATE_KEY",
         ],
       },
@@ -160,11 +162,11 @@
         // every device's push reminders off.
         "PUSH_TRANSPORT": "webpush",
         "VAPID_PUBLIC_KEY": "BBj3Ks4p7TCgB1QOw4nUi6HdoxyEPI27VS2tjVSgiSnVAk_IQt8fOkHtSjuoGv9_74rImX3QPeQ2T-dkEfX0ePU",
-        // Nothing is sold until the terms of sale, the privacy notice and
-        // the seller's details are in place (wrangler-config.test.ts checks
-        // it).
-        "PAYMENTS": "off",
-        "STRIPE_PRODUCT_ID": "",
+        // Stripe is connected, in live mode, but nothing is sold until the
+        // terms of sale, the privacy notice and the seller's details are in
+        // place (wrangler-config.test.ts checks it).
+        "PAYMENTS": "stripe",
+        "STRIPE_PRODUCT_ID": "prod_Vv43w7KTKlCSmX",
         "PLUS_SALES": "closed",
         // Receipt reading with Mistral OCR on the EU endpoint; "off" turns
         // every AI service off (README, "Receipt reading").
