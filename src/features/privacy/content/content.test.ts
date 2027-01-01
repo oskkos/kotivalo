@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { allDocuments } from '.'
+import { allDocuments, legalDocument } from '.'
 import type { Block, LegalDocument, LegalKind, Part } from './types'
 
 // An authority's page is linked in the reader's language, so an outside link
@@ -81,3 +81,14 @@ describe('The terms of sale', () => {
     }
   })
 })
+
+test.each([
+  ['fi', 'Saat hyvityksen, vaikka olisit jo poistanut tilisi.'],
+  ['sv', 'Du får återbetalningen också om du redan har raderat ditt konto.'],
+  ['en', 'You get the refund even if you have already deleted your account.'],
+] as const)(
+  'the refund for rejecting new terms does not depend on the account (%s)',
+  (locale, sentence) => {
+    expect(JSON.stringify(legalDocument('terms', locale))).toContain(sentence)
+  },
+)

@@ -11,7 +11,7 @@ The terms of use (`/terms`) SHALL have a section *Kotivalo Plussan myyntiehdot*,
 - the right to withdraw within 14 days with a full refund
 - that the seller has a statutory liability for defects in the service, and what the buyer can claim
 - the reasons for which Kotivalo Plus can be changed, among them lowering the daily limits of the AI features when the costs of using AI rise substantially, that a change costs the buyer nothing, and that a change that harms the use more than slightly is told by email at least 30 days ahead and lets the buyer cancel the contract within 30 days of the notice or the change, whichever is later
-- that a buyer who doesn't accept a new version of the terms can cancel the contract by writing to the support address before deleting the account
+- that a buyer who doesn't accept a new version of the terms can cancel the contract by writing to the support address before deleting the account, and gets the refund also when the account is already deleted
 - that the price of the unused time is refunded when the buyer cancels for these reasons, when Kotivalo or Kotivalo Plus is closed down, and when the operator closes the account
 - where a dispute can be taken: consumer advice and the Consumer Disputes Board
 
