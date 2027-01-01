@@ -37,7 +37,7 @@ export interface SubscriptionDeps extends Omit<SyncDeps, 'billing'> {
   userId: string
   email: string
   locale: Locale
-  /** Undefined when nothing is sold. */
+  /** Undefined when there is no payment provider. */
   billing: Billing | undefined
   /** Whether a new purchase can be started (the context's `plusForSale`). */
   plusForSale: boolean

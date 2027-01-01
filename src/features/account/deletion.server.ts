@@ -37,7 +37,7 @@ export interface AccountDeletionDeps {
   properties: PropertyRepository
   users: UserRepository
   storage: FileStorage
-  /** Undefined when nothing is sold. */
+  /** Undefined when there is no payment provider. */
   billing: Billing | undefined
   subscriptions: BillingRepository
   now: () => Date

@@ -5,7 +5,7 @@
 //   don't justify its size in a Worker with a 3 MB limit.
 // - fake (billing-fake.server.ts): keeps customers and subscriptions in
 //   memory, for local runs and tests, so they never need a network
-// - off: nothing is sold; `createBilling()` returns undefined
+// - off: no provider; `createBilling()` returns undefined
 // PAYMENTS in wrangler.jsonc picks one, as EMAIL_TRANSPORT does. Whether a new
 // purchase can be started is a setting of its own, PLUS_SALES (plusSalesOpen).
 import { z } from 'zod'

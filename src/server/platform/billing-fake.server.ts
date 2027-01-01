@@ -365,10 +365,10 @@ export const fakeProvider = {
       (refund) => refund.subscriptionId === subscriptionId,
     ),
   /** An accepted refund fails afterwards, as a bank can make it. */
-  failRefund(refundId: string): void {
+  failRefund(refundId: string, status: 'failed' | 'canceled' = 'failed'): void {
     const refund = refunds.get(refundId)
     if (refund) {
-      refund.status = 'failed'
+      refund.status = status
     }
   },
   /** An event about the customer, signed as the provider signs it. */
