@@ -48,6 +48,10 @@ export const privacyEn: LegalDocument = {
           ' Whether you have Kotivalo Plus and when it was granted, when a Plus for a limited time ends, and which of your flats is your active flat in the free version. They decide which flats you can record data for and how much storage you have. Also whether your receipts and charge invoices are read with AI (on by default); you can change the choice on the form for a new expense and a new document. Basis: contract.',
         ),
         p(
+          strong('Buying Kotivalo Plus.'),
+          ' When you buy Kotivalo Plus, we store the ids of the subscription at the payment service, its status, price and billing interval, the dates of the period and of its end, and the times of a withdrawal and its refund, if any. You give the card details straight to the payment service, and Kotivalo doesn’t see them. Basis: contract. For the bookkeeping we keep the vouchers of purchases and refunds. Basis: legal obligation.',
+        ),
+        p(
           strong('Housing company paper readings.'),
           ' When Kotivalo Plus reads a housing company paper (a charge invoice or notice, a notice, a general meeting invitation, minutes or a financial statement), we store the reading with the document: the paper’s company and unit, its category, its periods, the names and amounts of its lines, the financing charge’s treatment and the sentence it was read from, and the corrections you make. The reading includes the paper’s summary and the dates it names, with your corrections to them; the summary may name people even though the AI is asked to leave names out. We also store the names you have matched to the flat’s charges, so the next invoice is recognised. They are seen by those who may record the flat’s data. The paper’s file is sent for reading as soon as you choose it on the document form, even if you don’t save the document. When the reading is done, your browser keeps it sealed for at most 24 hours, and it is stored only when you save the document; a sealed reading is not kept on the server. Basis: contract (a feature of Kotivalo Plus).',
         ),
@@ -133,6 +137,9 @@ export const privacyEn: LegalDocument = {
             'A housing company paper’s reading and summary are kept as long as its document, and the line names you have matched to a charge as long as the charge.',
           ],
           [
+            'The data of a subscription is kept in Kotivalo until you delete your account. The vouchers of purchases and refunds are kept for six years from the end of the year in which the accounting period ended, because the Accounting Act requires it. They stay at the payment service and in Kotivalo’s bookkeeping also after the account is deleted.',
+          ],
+          [
             'Backups are kept for 30 days. Data deleted in the app therefore disappears completely after 30 days at the latest.',
           ],
           ['Resend keeps the emails it sends for 30 days.'],
@@ -156,9 +163,13 @@ export const privacyEn: LegalDocument = {
             strong('Mistral AI SAS'),
             ': reading a receipt, an invoice or a housing company paper in Kotivalo Plus. The file’s image or PDF is sent to the service, and it may show names, addresses and the last digits of a payment card. The service processes it in data centres in the EU or the EEA, does not keep it after the reading and does not use it to train models. Also for answering a tax question in Kotivalo Plus: the text of the question is sent as it is, on the same terms. Kotivalo stores neither the question nor the answer.',
           ],
+          [
+            strong('Stripe Payments Europe, Limited'),
+            ' (Ireland): the payments, subscriptions, receipts and refunds of Kotivalo Plus. Your email address, language and random user id are sent to the service when you go to pay, and you give the card details on Stripe’s page. Stripe processes the data for Kotivalo, and as a controller of its own when it prevents fraud, meets its legal obligations and passes the payment on to the banks. Data is also transferred to the United States.',
+          ],
         ),
         p(
-          'Data is transferred to the United States under the EU–US Data Privacy Framework; Cloudflare and Resend are certified under it. The European Commission’s standard contractual clauses are the fallback. Some of Mistral AI’s own subprocessors, such as security services, may be outside the EEA; those transfers are then based on a European Commission adequacy decision or on the standard contractual clauses.',
+          'Data is transferred to the United States under the EU–US Data Privacy Framework; Cloudflare, Resend and Stripe are certified under it. The European Commission’s standard contractual clauses are the fallback. Some of Mistral AI’s own subprocessors, such as security services, may be outside the EEA; those transfers are then based on a European Commission adequacy decision or on the standard contractual clauses.',
         ),
         p(
           'You can check the companies’ certification in the framework’s list (',
