@@ -10,11 +10,18 @@ export type Part =
   | { kind: 'link'; href: string; text: string }
   /** The support address of the reader's language, as a mailto: link. */
   | { kind: 'support' }
+  /** The seller's details from `SELLER`, without the support address. */
+  | { kind: 'seller' }
 
 export type Block =
-  { kind: 'paragraph'; parts: Part[] } | { kind: 'list'; items: Part[][] }
+  | { kind: 'paragraph'; parts: Part[] }
+  | { kind: 'list'; items: Part[][] }
+  /** The model withdrawal form, with the seller and the service filled in. */
+  | { kind: 'withdrawal-form' }
 
 export interface Section {
+  /** An anchor on the page, the same in every language. */
+  id?: string
   heading: string
   blocks: Block[]
 }
@@ -36,5 +43,7 @@ export const link = (text: string, href: string): Part => ({
   text,
 })
 export const support: Part = { kind: 'support' }
+export const seller: Part = { kind: 'seller' }
+export const withdrawalFormBlock: Block = { kind: 'withdrawal-form' }
 export const p = (...parts: Part[]): Block => ({ kind: 'paragraph', parts })
 export const ul = (...items: Part[][]): Block => ({ kind: 'list', items })

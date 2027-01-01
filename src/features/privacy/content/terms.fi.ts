@@ -1,4 +1,13 @@
-import { link, p, strong, support, ul, type LegalDocument } from './types'
+import {
+  link,
+  p,
+  seller,
+  strong,
+  support,
+  ul,
+  withdrawalFormBlock,
+  type LegalDocument,
+} from './types'
 
 export const termsFi: LegalDocument = {
   title: 'Käyttöehdot',
@@ -66,8 +75,116 @@ export const termsFi: LegalDocument = {
       heading: 'Vastuu',
       blocks: [
         p(
-          'Palvelu tarjotaan sellaisenaan, ilman takuuta sen toimivuudesta, saatavuudesta tai virheettömyydestä. Ylläpitäjä ei vastaa vahingoista, jotka johtuvat palvelun käytöstä tai siitä, ettei palvelu ole käytettävissä, ellei pakottava lainsäädäntö muuta edellytä. Lataa tietosi säännöllisesti tilisivulta, jos haluat pitää niistä oman kopion.',
+          'Ilmaisversio tarjotaan sellaisenaan, ilman takuuta sen toimivuudesta, saatavuudesta tai virheettömyydestä. Ylläpitäjä ei vastaa vahingoista, jotka johtuvat ilmaisversion käytöstä tai siitä, ettei se ole käytettävissä, ellei pakottava lainsäädäntö muuta edellytä.',
         ),
+        p(
+          'Kotivalo Plussaa koskee lakisääteinen virhevastuu. Siitä kerrotaan Kotivalo Plussan myyntiehdoissa.',
+        ),
+        p(
+          'Lataa tietosi säännöllisesti tilisivulta, jos haluat pitää niistä oman kopion.',
+        ),
+      ],
+    },
+    {
+      id: 'myyntiehdot',
+      heading: 'Kotivalo Plussan myyntiehdot',
+      blocks: [
+        p(
+          'Nämä ehdot koskevat Kotivalo Plussan ostamista. Muut käyttöehdot koskevat myös Plussaa.',
+        ),
+        ul(
+          [strong('Myyjä.'), ' ', seller, ', ', support, '.'],
+          [
+            strong('Mitä ostat.'),
+            ' Kotivalo Plussan sisältö ja käytön rajat kerrotaan ostosivulla ja tilausvahvistuksessa. Plus tulee käyttöösi, kun maksu on vahvistettu. Kotivalo toimii ajantasaisella selaimella ja tarvitsee verkkoyhteyden.',
+          ],
+          [
+            strong('Hinta.'),
+            ' Hinta on se, joka näkyy ostosivulla ja tilausvahvistuksessa. Maksetun kauden hinta ei muutu.',
+          ],
+          [
+            strong('Hinnan muuttaminen.'),
+            ' Myyjä voi korottaa voimassa olevan tilauksen hintaa vain, jos Kotivalo Plussan tuottamisen kulut nousevat: palvelin-, tekoäly-, sähköposti- tai maksupalvelun hinnat taikka arvonlisävero tai muu myyntiin kohdistuva vero. Korotus on enintään kulujen nousun suuruinen ja enintään 10\u00a0% vuodessa. Jos nämä kulut laskevat olennaisesti, hintaa lasketaan vastaavasti. Muutoksesta ja sen syystä ilmoitetaan sähköpostilla vähintään kuukautta ennen kuin se tulee voimaan, ja uusi hinta veloitetaan aikaisintaan seuraavan uusiutumisen yhteydessä. Jos et hyväksy uutta hintaa, voit päättää tilauksen ennen sitä.',
+          ],
+          [
+            strong('Maksaminen.'),
+            ' Maksat kortilla etukäteen vuodeksi tai kuukaudeksi kerrallaan. Maksun hoitaa Stripe. Kun tilaus uusiutuu, maksu veloitetaan samalta kortilta. Jos veloitus ei onnistu, sitä yritetään uudelleen, ja Plus on sen ajan käytössäsi. Jos maksu ei onnistu uusillakaan yrityksillä, tilaus päättyy.',
+          ],
+          [
+            strong('Kesto ja päättäminen.'),
+            ' Tilaus jatkuu, kunnes päätät sen. Voit päättää sen milloin tahansa tilisivulla, ja Plus on käytössäsi maksetun kauden loppuun. Kun päätät tilauksen itse, käyttämätöntä aikaa ei hyvitetä. Tilin poistaminen päättää tilauksen heti.',
+          ],
+          [
+            strong('Peruuttaminen.'),
+            ' Voit peruuttaa oston 14 päivän kuluessa syytä kertomatta, ja saat koko maksun takaisin. Ohje ja lomake ovat ',
+            link('seuraavassa kohdassa', '#peruuttaminen'),
+            '.',
+          ],
+          [
+            strong('Virheet.'),
+            ' Myyjällä on lakisääteinen vastuu digitaalisen palvelun virheistä. Jos Plus ei toimi niin kuin on luvattu, kirjoita osoitteeseen ',
+            support,
+            '. Sinulla on oikeus vaatia virheen oikaisemista. Jos virhettä ei oikaista, voit lain mukaan vaatia hinnanalennusta tai purkaa sopimuksen. Sinulla voi olla oikeus myös vahingonkorvaukseen.',
+          ],
+          [
+            strong('Muutokset palveluun.'),
+            ' Kotivalo Plussaa voidaan muuttaa, jos laki, viranomaisen päätös tai ohje sitä edellyttää, jos se on tarpeen tietoturvan tai väärinkäytön estämisen takia, jos ominaisuuden tarvitsema palveluntarjoaja tai tietolähde muuttuu tai lopettaa, tai kun ominaisuutta parannetaan tai se korvataan vastaavalla. Tekoälyominaisuuksien päivittäisiä käyttörajoja voidaan laskea, jos tekoälyn käytön kulut nousevat olennaisesti. Muutoksesta ei aiheudu sinulle kuluja, ja siitä kerrotaan sovelluksessa. Jos muutos haittaa käyttöäsi muuten kuin vähäisesti, kerromme siitä sähköpostilla vähintään 30 päivää etukäteen. Voit silloin purkaa sopimuksen 30 päivän kuluessa ilmoituksesta tai muutoksesta sen mukaan, kumpi on myöhemmin.',
+          ],
+          [
+            strong('Muutokset ehtoihin.'),
+            ' Jos et hyväksy käyttöehtojen uutta versiota, voit purkaa sopimuksen.',
+          ],
+          [
+            strong('Milloin käyttämätön aika hyvitetään.'),
+            ' Saat käyttämättömän ajan hinnan takaisin, jos purat sopimuksen edellä kerrotusta syystä, jos Kotivalo tai Kotivalo Plus lopetetaan tai jos ylläpitäjä sulkee tilisi. Lopettamisesta ilmoitetaan sähköpostilla vähintään 30 päivää etukäteen.',
+          ],
+          [
+            strong('Erimielisyydet.'),
+            ' Ota ensin yhteyttä osoitteeseen ',
+            support,
+            '. Jos asia ei selviä, saat apua kuluttajaneuvonnasta (',
+            link(
+              'kkv.fi/kuluttajaneuvonta',
+              'https://www.kkv.fi/kuluttajaneuvonta/',
+            ),
+            ') ja voit viedä sen kuluttajariitalautakunnan käsiteltäväksi (',
+            link('www.kuluttajariita.fi', 'https://www.kuluttajariita.fi'),
+            ').',
+          ],
+        ),
+      ],
+    },
+    {
+      id: 'peruuttaminen',
+      heading: 'Kotivalo Plussan oston peruuttaminen',
+      blocks: [
+        p(strong('Peruuttamisoikeus')),
+        p(
+          'Teillä on oikeus peruuttaa tämä sopimus 14 päivän kuluessa syytä ilmoittamatta.',
+        ),
+        p(
+          'Peruuttamisen määräaika päättyy 14 päivän kuluttua sopimuksen tekemisestä.',
+        ),
+        p(
+          'Peruuttamisoikeuden käyttämiseksi teidän on ilmoitettava meille (',
+          seller,
+          ', ',
+          support,
+          ') päätöksestänne peruuttaa sopimus yksiselitteisellä tavalla (esimerkiksi kirjeellä postitse tai sähköpostilla). Voitte käyttää liitteenä olevaa peruuttamislomaketta, mutta sen käyttö ei ole pakollista.',
+        ),
+        p(
+          'Voitte käyttää peruuttamisoikeuttanne myös verkossa osoitteessa ',
+          link('kotivalo.app/account', '/account'),
+          ' (tilisivulla kohdassa Peruuta osto). Jos käytätte tätä verkkotoimintoa, lähetämme teille ilman aiheetonta viivytystä pysyvällä välineellä (esim. sähköpostitse) peruuttamisen vastaanottamista koskevan ilmoituksen, jossa mainitaan peruutuksen sisältö ja sen toimituspäivä ja -aika.',
+        ),
+        p(
+          'Peruuttamisen määräajan noudattamiseksi riittää, että lähetätte ilmoituksenne peruuttamisoikeuden käytöstä ennen peruuttamisajan päättymistä.',
+        ),
+        p(strong('Peruuttamisen vaikutukset')),
+        p(
+          'Jos peruutatte tämän sopimuksen, palautamme teille kaikki teiltä saamamme suoritukset, myös toimituskustannukset (paitsi lisäkustannuksia siitä, että olette valinnut tarjoamastamme edullisimmasta vakiotoimitustavasta poikkeavan toimitustavan), viivytyksettä ja joka tapauksessa viimeistään 14 päivän kuluttua peruuttamisilmoituksen saatuamme. Suoritamme palautuksen sillä maksutavalla, jota olette käyttänyt alkuperäisessä liiketoimessa, ellette ole nimenomaisesti suostunut muuhun, ja joka tapauksessa siten, että teille ei aiheudu suoritusten palauttamisesta kustannuksia.',
+        ),
+        withdrawalFormBlock,
       ],
     },
     {
@@ -109,7 +226,7 @@ export const termsFi: LegalDocument = {
             strong('Alihankkijat.'),
             ' Kotivalo käyttää ',
             link('tietosuojaselosteessa', '/privacy'),
-            ' nimettyjä palveluntarjoajia (Cloudflare ja Resend). Vuokralaisten tiedot tallentuvat Cloudflaren EU:ssa sijaitsevaan tietokantaan ja tiedostosäilöön. Uusista alihankkijoista ilmoitetaan ehtojen uudella versiolla, ja voit vastustaa muutosta poistamalla tilisi.',
+            ' nimettyjä palveluntarjoajia (Cloudflare, Resend ja Mistral AI). Vuokralaisten tiedot tallentuvat Cloudflaren EU:ssa sijaitsevaan tietokantaan ja tiedostosäilöön. Uusista alihankkijoista ilmoitetaan ehtojen uudella versiolla, ja voit vastustaa muutosta poistamalla tilisi.',
           ],
           [
             strong('Turvallisuus.'),

@@ -2,13 +2,13 @@
 // confirmation email"): what distance selling requires on a durable medium:
 // what was bought, how it renews and ends, the right to withdraw, what Plus
 // includes, the seller, where to take a dispute, and the model withdrawal form
-// (Ministry of Justice decree 110/2014, annex II, as amended by 754/2022). The
-// layout's footer has the terms of use.
+// (lib/withdrawal-form.ts). The layout's footer has the terms of use.
 import { addDays, isoDateInFinland } from '#/lib/dates'
 import { formatDate, formatDay } from '#/lib/format'
 import type { PlusInterval } from '#/lib/plus-price'
 import { SELLER, type Seller } from '#/lib/seller'
 import { supportAddress } from '#/lib/support'
+import { withdrawalForm } from '#/lib/withdrawal-form'
 import { m } from '#/paraglide/messages.js'
 import type { Locale } from '#/paraglide/runtime.js'
 import type { EmailMessage } from '#/server/email/email'
@@ -72,7 +72,7 @@ export function orderConfirmationEmail(options: {
         heading: m.plus_seller_heading({}, { locale }),
         items: sellerLines(seller, locale).map((text) => ({ text })),
       },
-      withdrawalForm(seller, options.startedAt, locale),
+      formSection(seller, options.startedAt, locale),
     ],
     action: {
       label: m.plus_order_email_action({}, { locale }),
@@ -83,28 +83,11 @@ export function orderConfirmationEmail(options: {
   })
 }
 
-/** The model form, filled in where Kotivalo knows the answer. */
-function withdrawalForm(
+function formSection(
   seller: Seller,
   startedAt: Date,
   locale: Locale,
 ): EmailSection {
-  const o = { locale }
-  const recipient = [seller.name, seller.address, supportAddress(locale)]
-    .filter((part) => part !== null)
-    .join(', ')
-  return {
-    heading: m.plus_withdrawal_form_title({}, o),
-    items: [
-      m.plus_withdrawal_form_intro({}, o),
-      m.plus_withdrawal_form_to({ recipient }, o),
-      m.plus_withdrawal_form_notice({ service: 'Kotivalo Plus' }, o),
-      m.plus_withdrawal_form_ordered({ date: formatDay(startedAt, locale) }, o),
-      m.plus_withdrawal_form_name({}, o),
-      m.plus_withdrawal_form_address({}, o),
-      m.plus_withdrawal_form_signature({}, o),
-      m.plus_withdrawal_form_date({}, o),
-      m.plus_withdrawal_form_footnote({}, o),
-    ].map((text) => ({ text })),
-  }
+  const { title, lines } = withdrawalForm(seller, locale, startedAt)
+  return { heading: title, items: lines.map((text) => ({ text })) }
 }

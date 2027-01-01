@@ -9,12 +9,12 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 ## 2. The terms of sale
 
-- [ ] 2.1 `src/lib/withdrawal-form.ts`: the form's lines from the messages, with the seller, the service and an optional order date; the order email uses it. No change in the email's content.
-- [ ] 2.2 Content types: an optional `id` for a section, a part for the seller's details from `SELLER`, a block for the form. `LegalDocumentView` renders them, with the anchor in view under the header. `content.test.ts` compares the ids and the new kinds across languages.
-- [ ] 2.3 The Finnish texts as approved in design.md: *Vastuu*, *Kotivalo Plussan myyntiehdot*, the withdrawal instructions word for word from annex I of decree 110/2014 (Finlex open data, amended by 165/2026), *Alihankkijat*. Swedish instructions from the decree's Swedish text, English from Directive 2011/83/EU, annex I(A), consolidated.
-- [ ] 2.4 Swedish and English terms through the `translate` skill; new terms in the term bank (terms of sale, liability for defects, withdrawal instructions) with the `term-critic` review.
-- [ ] 2.5 `TERMS_VERSION` 7 and `TERMS_DATE`.
-- [ ] 2.6 Vitest: no amount in the terms in any language. Playwright in `e2e/`: the scenarios of "The terms of sale" and the new ones of "The terms of use"; the axe scan of `/terms` in both colour schemes.
+- [x] 2.1 `src/lib/withdrawal-form.ts`: the form's lines from the messages, with the seller, the service and an optional order date; the order email uses it. No change in the email's content.
+- [x] 2.2 Content types: an optional `id` for a section, a part for the seller's details from `SELLER`, a block for the form. `LegalDocumentView` renders them, with the anchor in view under the header. `content.test.ts` compares the ids and the new kinds across languages.
+- [x] 2.3 The Finnish texts as approved in design.md: *Vastuu*, *Kotivalo Plussan myyntiehdot*, the withdrawal instructions word for word from annex I of decree 110/2014 (Finlex open data, amended by 165/2026), *Alihankkijat*. Swedish instructions from the decree's Swedish text, English from Directive 2011/83/EU, annex I(A), consolidated.
+- [x] 2.4 Swedish and English terms through the `translate` skill; new terms in the term bank (terms of sale, liability for defects, withdrawal instructions) with the `term-critic` review.
+- [x] 2.5 `TERMS_VERSION` 7 and `TERMS_DATE`.
+- [x] 2.6 Vitest: no amount in the terms in any language. Playwright in `e2e/`: the scenarios of "The terms of sale" and the new ones of "The terms of use"; the axe scan of `/terms` in both colour schemes.
 
 ## 3. The order confirmation and the purchase page
 

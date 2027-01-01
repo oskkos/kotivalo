@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
 import { setAcceptedTermsVersion } from './support/terms'
@@ -279,7 +279,7 @@ test.describe('The terms of use', () => {
       page.getByRole('heading', { level: 1, name: 'Käyttöehdot' }),
     ).toBeVisible()
     await expect(
-      page.getByText(/^Versio 6, voimassa \d+\.\d+\.\d+ alkaen$/),
+      page.getByText(/^Versio 7, voimassa \d+\.\d+\.\d+ alkaen$/),
     ).toBeVisible()
     await expect(
       page.getByRole('heading', {
@@ -288,6 +288,8 @@ test.describe('The terms of use', () => {
     ).toBeVisible()
     await expect(page).toHaveURL(/\/terms$/)
     await checkAccessibility(page, testInfo, 'terms of use')
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await checkAccessibility(page, testInfo, 'terms of use, dark')
   })
 
   test('The terms in English', async ({ page, context, baseURL }) => {
@@ -356,6 +358,96 @@ test.describe('The terms of use', () => {
         /kirjaa asunnon tietoja, myös vuokralaisten tietoja, omistajien puolesta, ja rekisterinpitäjinä pysyvät omistajat/,
       ),
     ).toBeVisible()
+  })
+
+  test('Only the free version is provided as is', async ({ page }) => {
+    await page.goto('/terms')
+
+    await expect(
+      page.getByText(/^Ilmaisversio tarjotaan sellaisenaan/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(/^Kotivalo Plussaa koskee lakisääteinen virhevastuu/),
+    ).toBeVisible()
+  })
+
+  test('The processor terms name the providers', async ({ page }) => {
+    await page.goto('/terms')
+
+    await expect(
+      page.getByText(/palveluntarjoajia \(Cloudflare, Resend ja Mistral AI\)/),
+    ).toBeVisible()
+  })
+})
+
+test.describe('The terms of sale', () => {
+  /** A section of `/terms`, found by its heading. */
+  const section = (page: Page, name: string) =>
+    page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { level: 2, name }) })
+
+  test('Reading the terms of sale', async ({ page }) => {
+    await page.goto('/terms')
+
+    const terms = section(page, 'Kotivalo Plussan myyntiehdot')
+    await expect(terms).toContainText('Oskari Kosonen, Y-tunnus 3675431-4')
+    await expect(terms).toContainText(
+      'palvelin-, tekoäly-, sähköposti- tai maksupalvelun hinnat taikka arvonlisävero',
+    )
+    await expect(terms).toContainText(
+      'Myyjällä on lakisääteinen vastuu digitaalisen palvelun virheistä.',
+    )
+  })
+
+  test('The withdrawal form can be read before buying', async ({ page }) => {
+    await page.goto('/terms#peruuttaminen')
+
+    const withdrawal = section(page, 'Kotivalo Plussan oston peruuttaminen')
+    await expect(
+      withdrawal.getByText('Peruuttamisoikeus', { exact: true }),
+    ).toBeInViewport()
+    await expect(withdrawal).toContainText('kohdassa Peruuta osto')
+    await expect(
+      withdrawal.getByRole('heading', { name: 'Peruuttamislomake' }),
+    ).toBeVisible()
+    await expect(withdrawal).toContainText(
+      'Vastaanottaja: Oskari Kosonen, tuki@kotivalo.app',
+    )
+    await expect(
+      withdrawal.getByText('Tilauspäivä (*)/Vastaanottopäivä (*):', {
+        exact: true,
+      }),
+    ).toBeVisible()
+  })
+
+  test('The terms limit a price rise', async ({ page }) => {
+    await page.goto('/terms#myyntiehdot')
+
+    const terms = section(page, 'Kotivalo Plussan myyntiehdot')
+    await expect(
+      terms.getByRole('heading', { name: 'Kotivalo Plussan myyntiehdot' }),
+    ).toBeInViewport()
+    await expect(terms).toContainText(/enintään 10\s% vuodessa/)
+    await expect(terms).toContainText(
+      'sähköpostilla vähintään kuukautta ennen kuin se tulee voimaan',
+    )
+    await expect(terms).toContainText('voit päättää tilauksen ennen sitä')
+  })
+
+  test('The terms of sale in Swedish', async ({ page, context, baseURL }) => {
+    await context.addCookies([
+      { name: 'kotivalo_locale', value: 'sv', url: baseURL ?? '' },
+    ])
+    await page.goto('/terms#myyntiehdot')
+
+    const terms = section(page, 'Försäljningsvillkor för Kotivalo Plus')
+    await expect(
+      terms.getByRole('heading', {
+        name: 'Försäljningsvillkor för Kotivalo Plus',
+      }),
+    ).toBeInViewport()
+    await expect(terms).toContainText('lagstadgat ansvar för fel')
   })
 })
 
