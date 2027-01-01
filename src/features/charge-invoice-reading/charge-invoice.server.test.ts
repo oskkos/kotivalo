@@ -2231,7 +2231,8 @@ describe("Correcting a paper's summary", () => {
         documentId: 'doc',
       }),
     )
-    expect(JSON.stringify(capture.lines)).not.toContain('2027')
+    // Nothing of the text; its year is also in every line's time.
+    expect(JSON.stringify(capture.lines)).not.toContain('kuntotutkimus')
   })
 
   test("Changing a point's status", async () => {
