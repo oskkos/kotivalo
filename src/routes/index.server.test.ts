@@ -131,7 +131,7 @@ async function letFlat(): Promise<{ userId: string; cookie: string }> {
 
 /** The part of the loader's data the test reads. */
 interface PageData {
-  attention: { items: unknown[] }
+  flats: { attention: { items: unknown[] } } | null
 }
 
 /** Loads `/` as the server does, and what the load asked of the database. */
@@ -151,14 +151,14 @@ async function loadPage(cookie: string) {
     beforeLoad: (args: {
       location: { pathname: string; href: string }
     }) => Promise<{ user: unknown }>
-    loader: (args: { context: { user: unknown } }) => Promise<PageData | null>
+    loader: (args: { context: { user: unknown } }) => Promise<PageData>
   }
   const data = await (withEnv({ ...env, DB: counted }, async () => {
     const context = await options.beforeLoad({
       location: { pathname: '/', href: '/' },
     })
     return options.loader({ context })
-  }) as Promise<PageData | null>)
+  }) as Promise<PageData>)
   return { data, counter }
 }
 
@@ -182,7 +182,7 @@ describe('The D1 queries of loading the flats list', () => {
     const { data, counter } = await loadPage(cookie)
 
     // The whole page was loaded: the rent is unpaid.
-    expect(data?.attention.items.length).toBeGreaterThan(0)
+    expect(data.flats?.attention.items.length).toBeGreaterThan(0)
     expect(counter.sessionReads).toBe(1)
     expect(counter.queries).toBeLessThanOrEqual(
       D1_FREE_QUERIES_PER_INVOCATION - HEADROOM,
