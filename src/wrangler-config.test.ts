@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { describe, expect, test } from 'vitest'
+import { SELLER, type Seller } from './lib/seller'
 
 interface Observability {
   issues?: { enabled?: boolean }
@@ -51,15 +52,17 @@ interface ProductionSetup {
   /** The Finnish privacy notice and terms of use, as their source. */
   privacy: string
   terms: string
+  seller: Pick<Seller, 'address' | 'phone'>
 }
 
 /**
  * What production's settings still lack for what they turn on: connecting
  * Stripe needs its secrets and product, and opening selling also the legal
- * texts. Both are settings, so this is what makes CI fail for a premature one.
+ * texts and the seller's details. This is what makes CI fail for a premature
+ * setting.
  */
 function missingForProduction(setup: ProductionSetup): string[] {
-  const { vars, secrets, privacy, terms } = setup
+  const { vars, secrets, privacy, terms, seller } = setup
   const missing: string[] = []
   const selling = vars.PLUS_SALES !== 'closed'
   if (selling && vars.PLUS_SALES !== 'open') {
@@ -86,6 +89,12 @@ function missingForProduction(setup: ProductionSetup): string[] {
     }
     if (!/heading: '[^']*[Mm]yyntiehdot/.test(terms)) {
       missing.push('the terms of sale')
+    }
+    if (!seller.address) {
+      missing.push("the seller's address")
+    }
+    if (!seller.phone) {
+      missing.push("the seller's phone number")
     }
   }
   return missing
@@ -302,6 +311,7 @@ describe('Where Kotivalo Plus is sold', () => {
         secrets: secrets?.required ?? [],
         privacy: read('src/features/privacy/content/privacy.fi.ts'),
         terms: read('src/features/privacy/content/terms.fi.ts'),
+        seller: SELLER,
       }),
     ).toEqual([])
   })
@@ -316,6 +326,7 @@ describe('Where Kotivalo Plus is sold', () => {
     secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
     privacy: 'Maksut hoitaa Stripe.',
     terms: "heading: 'Kotivalo Plussan myyntiehdot'",
+    seller: { address: 'Esimerkkikatu 1', phone: '+358 40 000 0000' },
   }
 
   test('The provider can be connected before selling opens', () => {
@@ -327,6 +338,19 @@ describe('Where Kotivalo Plus is sold', () => {
         terms: '',
       }),
     ).toEqual([])
+  })
+
+  test("Selling can't open in production without the seller's details", () => {
+    const seller = { ...ready.seller, phone: null }
+    expect(missingForProduction({ ...ready, seller })).toEqual([
+      "the seller's phone number",
+    ])
+    expect(
+      missingForProduction({
+        ...ready,
+        seller: { address: '', phone: null },
+      }),
+    ).toEqual(["the seller's address", "the seller's phone number"])
   })
 
   test('opening asks for the legal texts', () => {
