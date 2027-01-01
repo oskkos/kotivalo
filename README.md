@@ -270,9 +270,9 @@ Kotivalo Plus is bought through Stripe Checkout and managed in Stripe's customer
 `PLUS_SALES` (`open` or `closed`) says whether a **new purchase** can be started; it is `open` locally and on staging and `closed` in production and the demo. With `closed` and a provider there is no purchase page and no button, but subscribers still manage, end, renew and withdraw, Plus still follows their subscription, and a payment page opened before the closing can still be paid (up to 24 hours).
 
 - **To stop selling**, set `PLUS_SALES` to `closed`. Don't turn `PAYMENTS` off while anyone has a subscription: that also stops their events, managing and withdrawing.
-- **To open selling**, first set `PAYMENTS` to `stripe` with its secrets and product, keeping `PLUS_SALES` `closed`: the live connection can be checked and no personal data goes to Stripe. Set `PLUS_SALES` to `open` last.
+- **To open selling**, first set `PAYMENTS` to `stripe` with its secrets and product, keeping `PLUS_SALES` `closed`: no personal data goes to Stripe. This shows that the deploy accepts the settings and that the webhook accepts Stripe's signature (an event sent from the Dashboard is answered 200). It doesn't try the key, the product or the payment page, because nothing calls Stripe before the first purchase. Set `PLUS_SALES` to `open` last, and make the first purchase and its withdrawal yourself right away.
 
-`STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` checks production’s settings: `PAYMENTS` `stripe` needs Stripe’s secrets and the product, and `PLUS_SALES` `open` also the privacy notice naming Stripe and the terms having the terms of sale.
+`STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` checks production’s settings: `PAYMENTS` `stripe` needs Stripe’s secrets and the product, and `PLUS_SALES` `open` also the privacy notice naming Stripe, the terms having the terms of sale, and the seller's address and phone number (`src/lib/seller.ts`).
 
 ### Setting up Stripe's test mode (once)
 
@@ -307,9 +307,10 @@ pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
 
 Stripe can report a refund as failed days after it accepted it (a closed card or account). `plus.refund_failed` in the logs (and its alert issue) has the `refundId`. The purchase no longer counts as refunded, and the user is still owed the money, also when they have deleted the account since:
 
-1. Open the refund by its id in the Stripe Dashboard. Its metadata has the `subscription_id`, and its payment the user's email address.
-2. Pay the amount back in another way, a bank transfer: write to the user and ask for their account number.
-3. Record it, if the account still exists:
+1. Check that this refund id hasn't been paid already: a new event about the same refund (an edit or a resend in the Dashboard) raises the alert and empties `refunded_at` again. If it has, only do step 4.
+2. Open the refund by its id in the Stripe Dashboard. Its metadata has the `subscription_id`, and its payment the user's email address.
+3. Pay the amount back in another way, a bank transfer: write to the user and ask for their account number. Note the refund id in the alert issue once it is paid.
+4. Record it, if the account still exists:
 
 ```sh
 pnpm exec wrangler d1 execute kotivalo --env production --remote --command \
