@@ -499,9 +499,7 @@ test.describe('The side navigation on wide screens', () => {
 
     await expect(sideNav(page)).toHaveCount(0)
   })
-})
 
-test.describe('What is new on wide screens', () => {
   test('What is new is under Account', async ({ page }) => {
     await signIn(page, uniqueEmail('wide-news'), 'Annika')
     await openWhatsNew(page)
@@ -513,7 +511,9 @@ test.describe('What is new on wide screens', () => {
     )
     await expect(page.getByRole('link', { name: BACK })).toBeVisible()
   })
+})
 
+test.describe('The dot for what is new', () => {
   test('The dot in the side navigation', async ({ page }) => {
     const email = uniqueEmail('wide-dot')
     await signIn(page, email, 'Annika')
