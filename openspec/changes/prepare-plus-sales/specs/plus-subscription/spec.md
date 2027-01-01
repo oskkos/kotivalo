@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: The seller's details
-The purchase page and the order confirmation SHALL name the seller of Kotivalo Plus: the name `Oskari Kosonen`, the business ID `3675431-4`, the postal address, the phone number, and the support address in the reader's language. An address or a phone number that hasn't been given SHALL be left out, without an empty line or a placeholder; selling can't open in production then ("Where Kotivalo Plus is sold").
+The purchase page and the order confirmation SHALL name the seller of Kotivalo Plus: the name `Oskari Kosonen`, the business ID `3675431-4`, the postal address, the phone number, and the support address in the reader's language. With them both SHALL say that a dispute can be taken to the Consumer Disputes Board (*kuluttajariitalautakunta*), with its address `www.kuluttajariita.fi`. An address or a phone number that hasn't been given SHALL be left out, without an empty line or a placeholder; selling can't open in production then ("Where Kotivalo Plus is sold").
 
 #### Scenario: The purchase page names the seller
 - **WHEN** Annika, without Plus and with Finnish as her language, opens `/plus`
-- **THEN** the page names `Oskari Kosonen`, `3675431-4` and `tuki@kotivalo.app` as the seller
+- **THEN** the page names `Oskari Kosonen`, `3675431-4` and `tuki@kotivalo.app` as the seller, and says that a dispute can be taken to the Consumer Disputes Board at `www.kuluttajariita.fi`
 
 #### Scenario: The seller's address and phone number are shown
 - **WHEN** the seller has the address `Esimerkkikatu 1, 00100 Helsinki` and the phone number `+358 40 000 0000`, and the purchase page is shown

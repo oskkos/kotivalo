@@ -70,10 +70,7 @@ export function orderConfirmationEmail(options: {
       },
       {
         heading: m.plus_seller_heading({}, { locale }),
-        items: [
-          ...sellerLines(seller, locale),
-          m.plus_order_email_disputes({}, { locale }),
-        ].map((text) => ({ text })),
+        items: sellerLines(seller, locale).map((text) => ({ text })),
       },
       withdrawalForm(seller, options.startedAt, locale),
     ],
