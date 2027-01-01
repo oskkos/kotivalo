@@ -55,7 +55,7 @@ The conditions in `wrangler-config.test.ts` become a pure function that lists wh
 - `PAYMENTS` `stripe` in production needs both Stripe secrets on the required list and a product id.
 - `PLUS_SALES` `open` in production needs that, and the privacy notice naming Stripe, the terms having a section of the terms of sale, and the seller's address and phone number.
 
-So the live connection can be turned on and checked with selling closed. No customer is created then, and no personal data goes to Stripe.
+So the live connection can be turned on with selling closed. No customer is created then, and no personal data goes to Stripe. It checks the settings and the webhook's signature, not the key, the product or the payment page: nothing calls Stripe before the first purchase, which the owner makes.
 
 ### 3. A refund is read by its own id
 
@@ -69,7 +69,7 @@ An event only says what to read (design decision 5 of `add-plus-subscription`). 
 
 The alert doesn't depend on a stored row. A user may withdraw and delete the account the same day; their row is gone, and the money is still owed. A failed refund made by hand in the Dashboard raises it too, which is wanted.
 
-`refund.updated` and `refund.failed` may both arrive for one failure. The second changes nothing, and two log lines are one alert, because the monitor opens one issue per event name. An event is sent again only when it wasn't answered with a 2xx, so an old failure can't undo what the operator has recorded since.
+`refund.updated` and `refund.failed` may both arrive for one failure. The second changes nothing, and two log lines are one alert, because the monitor opens one issue per event name. An event answered with a 2xx isn't sent again by itself. A new event about the same refund (an edit or a resend in the Dashboard) does empty what the operator has recorded since and raises the alert again, so the README has them check first that the refund hasn't been paid already.
 
 *Alternative:* a daily job that reads the refunds of recent withdrawals. It needs no webhook, but it costs calls every day for something rare, and it would miss deleted accounts.
 
