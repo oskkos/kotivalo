@@ -102,8 +102,8 @@ Deleting the account ends the subscription and removes `plus_billing`. The custo
 `pnpm stripe:check` (`scripts/stripe/check.ts`) takes the key from the environment and uses the app's own `createBilling()`:
 
 1. Reads the account (charges enabled, the public business details), the product (active), the portal's settings (ends at the period's end, no switching of plans) and the webhook endpoint (its address and the five events), and names what is wrong.
-2. Makes a customer with the address it is given, opens a payment page in each language and prints the links. The owner looks at the order button, the price and the payment methods, on a phone also Apple Pay and Google Pay.
-3. On Enter, closes the pages and deletes the customer.
+2. Makes a customer with the address it is given for each language, because opening a page closes the customer's other ones, opens a payment page for each and prints the links. The owner looks at the order button, the price and the payment methods, on a phone also Apple Pay and Google Pay.
+3. On Enter, closes the pages and deletes the customers.
 
 It tries the key's permissions, the product and the page's parameters, which nothing did before the first purchase. What stays untried in live mode: paying, the customer portal and the refund. They have been tried in the sandbox with the same code.
 
