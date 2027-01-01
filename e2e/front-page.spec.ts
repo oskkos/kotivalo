@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { addFlat, kuusikuja } from './support/flats'
 import { runInstalled } from './support/install'
 import {
@@ -7,11 +7,18 @@ import {
   uniqueEmail,
   waitForHydration,
 } from './support/sign-in'
+import { closeNewPurchases } from './support/payments'
 import { ENGLISH, FINNISH, SWEDISH } from './support/language'
 
 test.use(FINNISH)
 
 const HEADING = /Vuokra-asunnon luvut valmiina veroilmoitukseen/
+
+/** The section on the free version and Kotivalo Plus, in Finnish. */
+const plans = (page: Page) =>
+  page.locator('section').filter({
+    has: page.getByRole('heading', { name: 'Ilmaisversio ja Kotivalo Plus' }),
+  })
 
 test.describe('The public front page', () => {
   test('A visitor sees the front page', async ({ page }) => {
@@ -27,6 +34,22 @@ test.describe('The public front page', () => {
     await expect(
       page.getByRole('link', { name: 'Kirjaudu sisään' }),
     ).toBeInViewport({ ratio: 1 })
+  })
+
+  test('The price on the front page', async ({ page }) => {
+    await page.goto('/')
+
+    await expect(plans(page)).toContainText(
+      /49,00\s€\svuodessa tai 4,90\s€\skuukaudessa/,
+    )
+  })
+
+  test('No price while nothing is sold', async ({ page }) => {
+    await closeNewPurchases(page)
+    await page.goto('/')
+
+    await expect(plans(page)).toBeVisible()
+    await expect(plans(page)).not.toContainText('€')
   })
 
   test('Opening the demo from the front page', async ({ page }) => {

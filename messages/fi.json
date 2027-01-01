@@ -986,6 +986,7 @@
   "front_page_plans_free": "Ilmaisversiossa kirjaat yhden asunnon tiedot.",
   "front_page_plans_link": "Lue Kotivalo Plussasta",
   "front_page_plans_plus": "Kotivalo Plussassa ei ole asuntorajaa, ja saat enemmän tallennustilaa, muistutukset, muutoshistorian, tilaston, vuokralaskut sekä kuittien ja vastikelaskujen lukemisen.",
+  "front_page_plans_price": "Kotivalo Plus maksaa {year} tai {month}.",
   "front_page_plans_title": "Ilmaisversio ja Kotivalo Plus",
   "front_page_shot_details_alt": "Asunnon tiedot: vuokrasuhde, vastikkeet ja omistajat",
   "front_page_shot_flats_alt": "Asuntolista, jossa asunnot, vuokran tila ja omistajat",

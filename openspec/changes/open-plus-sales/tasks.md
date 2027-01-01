@@ -32,7 +32,7 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 ## 5. The price and the guide
 
-- [ ] 5.1 A server function without a session that answers `plusForSale`; the front page's loader asks it for a visitor only. The price line in three languages from `plus-price.ts`. Component tests, and Playwright for both scenarios (`closeNewPurchases`).
+- [x] 5.1 A server function without a session that answers `plusForSale`; the front page's loader asks it for a visitor only. The price line in three languages from `plus-price.ts`. Component tests, and Playwright for both scenarios (`closeNewPurchases`).
 - [ ] 5.2 The guide's page `kotivalo-plussan-ostaminen` in three languages with the `generate-user-guides` skill: buying, what to turn on, the confirmation, managing, ending, a failed payment, withdrawing, deleting the account. No amount on the page, and no screenshot of the fake provider's pages. In the sidebar and the front page's list, linked from `kotivalo-plus`.
 - [ ] 5.3 Remove `x-test-payments: off` from the guide's capture (`base-config.ts`) and check what it changes on the other pages' screenshots. Capture the new page and `kotivalo-plus`.
 - [ ] 5.4 `tietosuoja` in three languages (purchases, Stripe, the terms of sale, "as is" for the free version), and `aloitus`, which cites the front page's requirement. `docs/guide/not-in-guide.json`: remove the rows the new page cites, and give the rest ("Where Kotivalo Plus is sold", "Plus follows the paid subscription") a reason that is true once Plus is sold. `pnpm guide:check`.
