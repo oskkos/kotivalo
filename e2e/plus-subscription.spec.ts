@@ -274,7 +274,12 @@ test.describe("The seller's details", () => {
     await waitForHydration(page)
 
     const seller = page.getByRole('region', { name: 'Myyjä' })
-    for (const part of ['Oskari Kosonen', '3675431-4', 'tuki@kotivalo.app']) {
+    for (const part of [
+      'Oskari Kosonen',
+      '3675431-4',
+      'tuki@kotivalo.app',
+      'www.kuluttajariita.fi',
+    ]) {
       await expect(seller).toContainText(part)
     }
   })
