@@ -33,9 +33,9 @@ The PR is a draft until group 5. Selling stays closed in production throughout (
 
 ## 5. Try it against Stripe's sandbox
 
-- [ ] 5.1 With the owner's sandbox key in `.dev.vars` and `stripe listen --all-snapshot` (README, "Webhooks on your own machine"): the payment page offers only cards and wallets that use them, in all three languages; write down each language's order button. If the API refuses a parameter, fix it (design decision 6).
-- [ ] 5.2 Buy with `4000000000005126`, withdraw, and wait for `refund.failed`: the purchase stops counting as refunded and `plus.refund_failed` is logged. Remove `.dev.vars` afterwards.
-- [ ] 5.3 Write in design.md what the sandbox showed, where it differs from the documentation.
+- [x] 5.1 With the owner's sandbox key in `.dev.vars` and `stripe listen --all-snapshot` (README, "Webhooks on your own machine"): the payment page offers only cards and wallets that use them, in all three languages; write down each language's order button. If the API refuses a parameter, fix it (design decision 6).
+- [x] 5.2 Buy with `4000000000005126`, withdraw, and wait for `refund.failed`: the purchase stops counting as refunded and `plus.refund_failed` is logged. Remove `.dev.vars` afterwards.
+- [x] 5.3 Write in design.md what the sandbox showed, where it differs from the documentation.
 
 ## 6. Review and archive
 

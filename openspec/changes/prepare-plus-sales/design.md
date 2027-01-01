@@ -98,7 +98,7 @@ Checkout is opened with `allowed_payment_method_types[0]` `card` and `wallet_opt
 - the order button has to be judged for every method offered; Klarna and Link have steps of their own
 - a renewal and a full refund work the same way for every purchase
 
-Both parameters are from Stripe's documentation and not yet tried. `submit_type` taught that the documentation isn't enough: they are tried on the sandbox (tasks, group 5) before this is called done. If the pinned API version refuses the first, `payment_method_types[0]` `card` does the same.
+Both parameters are from Stripe's documentation; the sandbox accepted them ("What the sandbox showed"). `submit_type` taught that the documentation isn't enough: they are tried on the sandbox (tasks, group 5) before this is called done. If the pinned API version refuses the first, `payment_method_types[0]` `card` does the same.
 
 ### 7. The withdrawal form is text in the email
 
@@ -107,6 +107,16 @@ The confirmation has the form's fields as text at its end, filled in where Kotiv
 The Finnish wording follows the model in the Ministry of Justice's decree. The source is under Open Questions.
 
 The email becomes long. Order: what was bought and when it renews, how to end it, withdrawing, what Plus includes, the seller and the complaints body, the form.
+
+## What the sandbox showed
+
+Tried on 2027-01-01 against the sandbox *Kotivalo staging*, locally with `stripe listen --all-snapshot`:
+
+- The API accepts both parameters of decision 6, and the payment page offers only a card, with no Link, in all three languages.
+- The order button reads *Maksa ja tilaa*, *Betala och abonnera* and *Pay and subscribe*. The text above it is ours and says that ordering obliges to pay.
+- With the card `4000000000005126` the refund was accepted at once and the withdrawal recorded as refunded. It failed about two minutes later, and two events about it arrived within 0.1 seconds. Both logged `plus.refund_failed` with the refund's id; `refunded_at` was emptied and `withdrawn_at` stayed. The refund's metadata led to the right purchase.
+- Nothing differed from the documentation.
+- Not tried: Apple Pay and Google Pay, which the test browser doesn't offer. They are to be looked at on a phone before selling opens.
 
 ## Risks / Trade-offs
 
