@@ -310,7 +310,7 @@ pnpm exec wrangler secret put STRIPE_WEBHOOK_SECRET --env production
 
 ### The restricted key's permissions
 
-Listed from the calls the code makes. Tried in the sandbox with a restricted key on 2027-01-01 by `pnpm stripe:check`: customers, the payment page and closing it, and reading the product, the portal's settings and the webhook endpoints. **Not yet tried with one**: managing and ending a subscription, and the refund of a withdrawal. Stripe's answer to a refused call names the permission that is missing.
+Listed from the calls the code makes. Tried in the sandbox with a restricted key on 2027-01-01 by `pnpm stripe:check`: customers, the payment page and closing it, and reading the product, the portal's settings and the webhook endpoints; and on staging by hand: buying, managing and ending a subscription, and withdrawing with the refund. Stripe's answer to a refused call names the permission that is missing.
 
 | Resource                      | Permission | Used for                                   |
 | ----------------------------- | ---------- | ------------------------------------------ |
