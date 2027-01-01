@@ -35,6 +35,7 @@
     "news:check": "node scripts/check-news.ts",
     "demo:fill": "playwright test --config docs/guide/playwright.demo.config.ts",
     "guide:hash": "node scripts/guide-hash.ts",
+    "stripe:check": "node scripts/stripe/check.ts",
     "tax-guidance": "node scripts/tax-guidance.ts",
     "tax-help:evaluate": "vitest run --config scripts/tax-help/vitest.config.ts",
     "tax-guidance:check": "node scripts/tax-guidance.ts --check",

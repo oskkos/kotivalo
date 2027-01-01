@@ -270,7 +270,9 @@ Kotivalo Plus is bought through Stripe Checkout and managed in Stripe's customer
 `PLUS_SALES` (`open` or `closed`) says whether a **new purchase** can be started; it is `open` locally and on staging and `closed` in production and the demo. With `closed` and a provider there is no purchase page and no button, but subscribers still manage, end, renew and withdraw, Plus still follows their subscription, and a payment page opened before the closing can still be paid (up to 24 hours).
 
 - **To stop selling**, set `PLUS_SALES` to `closed`. Don't turn `PAYMENTS` off while anyone has a subscription: that also stops their events, managing and withdrawing.
-- **To open selling**, first set `PAYMENTS` to `stripe` with its secrets and product, keeping `PLUS_SALES` `closed`: no personal data goes to Stripe. This shows that the deploy accepts the settings and that the webhook accepts Stripe's signature (an event sent from the Dashboard is answered 200). It doesn't try the key, the product or the payment page, because nothing calls Stripe before the first purchase. Set `PLUS_SALES` to `open` last, and make the first purchase and its withdrawal yourself right away.
+- **To open selling**, two pull requests, in this order, because every merge deploys. First the connecting one: `PAYMENTS` `stripe` with its secrets and product, keeping `PLUS_SALES` `closed`. No customer is created and no personal data goes to Stripe; it shows that the deploy accepts the settings and that the webhook accepts Stripe's signature (an event sent from the Dashboard is answered 200). Then check the account with `pnpm stripe:check`, and only after it the one that sets `PLUS_SALES` to `open`. If that deploy fails and rolls back, production is at the first: nothing is for sale, and someone who managed to pay is still followed.
+
+No purchase is made with a real card to try the live account: Stripe's services agreement prohibits testing in live mode with real payment method details (Stripe's testing documentation, read 2027-01-01). Paying, the customer portal and the refund are tried in the sandbox, with a restricted key that has the same permissions, and the first real order is followed by hand ("Following the first orders").
 
 `STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required in production and on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive, so in production). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` checks production’s settings: `PAYMENTS` `stripe` needs Stripe’s secrets and the product, and `PLUS_SALES` `open` also the privacy notice naming Stripe, the terms having the terms of sale, and the seller's address and phone number (`src/lib/seller.ts`).
 
@@ -287,6 +289,56 @@ pnpm exec wrangler secret put STRIPE_SECRET_KEY --env staging
 ```
 
 Staging sits behind Cloudflare Access, so Stripe's servers can't send it webhooks. The app reads the subscription itself when the user returns from Stripe's pages, so buying and managing work there without them.
+
+### Setting up the live account (once)
+
+In the Stripe Dashboard, outside any sandbox:
+
+1. Activate the account with the business details. Set the public business details, which the payment page and the receipts show: the name, the website `https://kotivalo.app` and the support email `tuki@kotivalo.app`.
+2. Make the product, _Kotivalo Plus_. Its id (`prod_…`) goes in `env.production.vars.STRIPE_PRODUCT_ID` in the connecting pull request.
+3. The customer portal and the failed payments' retries: as in steps 3 and 4 of the test mode above.
+4. Settings → Customer emails: send receipts for successful payments and for refunds. Look at a receipt in the sandbox first: what it says about the seller's address and value added tax is set in the invoice settings.
+5. Developers → Webhooks: add the endpoint `https://kotivalo.app/api/stripe/webhook` with the five events of "The webhook's events".
+6. Developers → API keys: make a **restricted** key with the permissions below.
+7. Set both secrets, the key and the endpoint's signing secret, before the connecting pull request is merged:
+
+```sh
+pnpm exec wrangler secret put STRIPE_SECRET_KEY --env production
+pnpm exec wrangler secret put STRIPE_WEBHOOK_SECRET --env production
+```
+
+### The restricted key's permissions
+
+Listed from the calls the code makes. **Not yet tried with a restricted key**: Stripe's answer to a refused call names the permission that is missing.
+
+| Resource                      | Permission | Used for                                   |
+| ----------------------------- | ---------- | ------------------------------------------ |
+| Customers                     | write      | buying, a changed email address, the check |
+| Checkout Sessions             | write      | the payment page and closing old ones      |
+| Customer portal               | write      | managing and ending; the check reads it    |
+| Subscriptions                 | write      | reading and ending                         |
+| Invoices and invoice payments | read       | finding the payment to refund              |
+| Charges and Refunds           | write      | the refund of a withdrawal                 |
+| Products                      | read       | the check                                  |
+| Webhook Endpoints             | read       | the check                                  |
+
+The check also reads the account's own details (`GET /v1/account`). If a restricted key can't, it says so, and the public business details are looked at on the payment page.
+
+### Checking the account without paying
+
+```sh
+STRIPE_SECRET_KEY=rk_live_… pnpm stripe:check <your email address>
+```
+
+It reads the account, the product, the portal's settings and the webhook endpoint and names what is wrong, then prints a payment page in each language, made the way the app makes them. Look at the order button, the price and the payment methods, on a phone also Apple Pay and Google Pay, and **don't pay**. Enter closes the pages and deletes the customers it made. The retries of step 4 can't be read, so look at them in the Dashboard. With a test key it checks the sandbox, which has no webhook endpoint. Keep the key out of the shell's history (a leading space, where the shell ignores such lines) and out of files.
+
+### Following the first orders
+
+Until a yearly and a monthly order have each gone through, watch Stripe's payment emails. For the first order also look at the logs: `POST /api/stripe/webhook` answered 200, the order confirmation was sent, and the buyer has Plus. If something is wrong, set `PLUS_SALES` to `closed` in a pull request (about 15 minutes to production).
+
+### Refunding unused time
+
+The terms of sale give back the price of the unused time when the buyer cancels for the reasons they name, when Kotivalo or Kotivalo Plus is closed down, and when the operator closes the account. It is made by hand: in the Stripe Dashboard, open the subscription, refund the unused share of its latest payment (the price × the days left ÷ the days of the period) and cancel the subscription **immediately** without a prorated credit. Its webhook takes Plus away.
 
 ### Finishing a failed refund
 

@@ -2,10 +2,10 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 ## 1. The check of the live Stripe account
 
-- [ ] 1.1 `scripts/stripe/settings.ts`: a pure function that lists what is wrong in the account, product, portal settings and webhook endpoint it is given (design decision 9), with unit tests: a missing refund event, a portal that ends at once or lets plans be switched, an inactive product, an account without charges.
-- [ ] 1.2 `scripts/stripe/check.ts` and `pnpm stripe:check`: reads them with the key from the environment, opens a payment page in each language with the app's `createBilling()`, prints the links, and on Enter closes the pages and deletes the customer. It never prints the key. Entry in `knip.json`.
+- [x] 1.1 `scripts/stripe/settings.ts`: a pure function that lists what is wrong in the account, product, portal settings and webhook endpoint it is given (design decision 9), with unit tests: a missing refund event, a portal that ends at once or lets plans be switched, an inactive product, an account without charges.
+- [x] 1.2 `scripts/stripe/check.ts` and `pnpm stripe:check`: reads them with the key from the environment, opens a payment page in each language with the app's `createBilling()`, prints the links, and on Enter closes the pages and deletes the customers. It never prints the key. Knip finds it through the script in `package.json`.
 - [ ] 1.3 Run it against the sandbox with a restricted key (owner's key in the environment). Write the permissions it needs, and those of the app's other calls, in the README. Also buy, end and withdraw once with that restricted key, so a missing permission shows here.
-- [ ] 1.4 README "Payments": setting up the live account (business details, product, portal, retries, receipts, webhook with its five events, restricted key, secrets), the order of connecting and opening (design decision 1), following the first order, and refunding unused time by hand. Remove "make the first purchase and its withdrawal yourself", with the reason. CLAUDE.md "Commands".
+- [x] 1.4 README "Payments": setting up the live account (business details, product, portal, retries, receipts, webhook with its five events, restricted key, secrets), the order of connecting and opening (design decision 1), following the first order, and refunding unused time by hand. Remove "make the first purchase and its withdrawal yourself", with the reason. CLAUDE.md "Commands".
 
 ## 2. The terms of sale
 
