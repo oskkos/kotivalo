@@ -9,10 +9,14 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Page } from '#/components/Page'
 import { formatDate } from '#/lib/format'
+import { SELLER, sellerDetails } from '#/lib/seller'
 import { supportAddress } from '#/lib/support'
+import { withdrawalForm } from '#/lib/withdrawal-form'
 import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
 import { backTarget } from './back-target'
+import { radii } from '#/theme/tokens'
+import { roles } from '#/theme/roles'
 import { legalDocument } from './content'
 import type { Block, LegalKind, Part } from './content/types'
 import { PRIVACY_DATE, TERMS_DATE, TERMS_VERSION } from './version'
@@ -56,6 +60,8 @@ function Parts({ parts }: { parts: Part[] }) {
             {part.text}
           </Link>
         )
+      case 'seller':
+        return sellerDetails(SELLER, getLocale())
       case 'support':
         return (
           <Link
@@ -70,26 +76,56 @@ function Parts({ parts }: { parts: Part[] }) {
   })
 }
 
-function Blocks({ blocks }: { blocks: Block[] }) {
-  return blocks.map((block, index) =>
-    block.kind === 'paragraph' ? (
-      <Typography key={index}>
-        <Parts parts={block.parts} />
+function WithdrawalForm() {
+  const { title, lines } = withdrawalForm(SELLER, getLocale())
+  return (
+    <Stack
+      sx={{
+        gap: 1,
+        p: 2,
+        border: `2px solid ${roles.line.card}`,
+        borderRadius: `${String(radii.card)}px`,
+      }}
+    >
+      <Typography variant="h3" sx={{ fontSize: 16 }}>
+        {title}
       </Typography>
-    ) : (
-      <Box
-        key={index}
-        component="ul"
-        sx={{ m: 0, pl: 2.5, display: 'grid', gap: 0.75 }}
-      >
-        {block.items.map((item, i) => (
-          <Typography key={i} component="li">
-            <Parts parts={item} />
-          </Typography>
-        ))}
-      </Box>
-    ),
+      {lines.map((line) => (
+        <Typography key={line} sx={{ overflowWrap: 'anywhere' }}>
+          {line}
+        </Typography>
+      ))}
+    </Stack>
   )
+}
+
+function Blocks({ blocks }: { blocks: Block[] }) {
+  return blocks.map((block, index) => {
+    switch (block.kind) {
+      case 'paragraph':
+        return (
+          <Typography key={index}>
+            <Parts parts={block.parts} />
+          </Typography>
+        )
+      case 'list':
+        return (
+          <Box
+            key={index}
+            component="ul"
+            sx={{ m: 0, pl: 2.5, display: 'grid', gap: 0.75 }}
+          >
+            {block.items.map((item, i) => (
+              <Typography key={i} component="li">
+                <Parts parts={item} />
+              </Typography>
+            ))}
+          </Box>
+        )
+      case 'withdrawal-form':
+        return <WithdrawalForm key={index} />
+    }
+  })
 }
 
 interface Props {
@@ -135,7 +171,12 @@ export function LegalDocumentView({ kind, from }: Props) {
           <Parts parts={doc.intro} />
         </Typography>
         {doc.sections.map((section) => (
-          <Stack key={section.heading} component="section" sx={{ gap: 1.25 }}>
+          <Stack
+            key={section.heading}
+            id={section.id}
+            component="section"
+            sx={{ gap: 1.25, scrollMarginTop: 16 }}
+          >
             <Typography variant="h3" component="h2" sx={{ fontSize: 18 }}>
               {section.heading}
             </Typography>

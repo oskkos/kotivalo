@@ -717,6 +717,47 @@
       ]
     }
   },
+  "defect_liability": {
+    "code": "defectLiability",
+    "definition": "The seller's statutory liability for a defect in what was sold, here in the digital service Kotivalo Plus. It is told before the order and cannot be limited by contract.",
+    "notes": "The Consumer Protection Act, chapter 6, section 9, requires a mention of it before the order, and chapter 5 a states it. Not a warranty (takuu / garanti), which a seller gives of its own accord. The Consumer Authority's Swedish pages also say felansvar; the app keeps the Act's ansvar för fel. Directive 2011/83 calls it the legal guarantee of conformity.",
+    "fi": {
+      "term": "virhevastuu",
+      "match": ["virhevastuu\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1978/38/fin@latest",
+          "quote": "maininta digitaalisia sisältöjä ja palveluja koskevasta lakisääteisestä virhevastuusta"
+        }
+      ]
+    },
+    "sv": {
+      "term": "ansvar för fel",
+      "match": ["ansvar(et)? för fel"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1978/38/swe@latest",
+          "quote": "ett omnämnande om ett lagstadgat ansvar för fel i fråga om digitalt innehåll och digitala tjänster"
+        }
+      ]
+    },
+    "en": {
+      "term": "liability for defects",
+      "match": ["liability for defects"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/en/consumer-affairs/online-stores/obligation-to-provide-information-in-online-stores/",
+          "quote": "Liability for defects regarding products, digital content and services"
+        }
+      ]
+    }
+  },
   "deposit": {
     "code": "deposit",
     "definition": "Money the tenant pays at the start of a tenancy as security for the rent and the flat's condition.",
@@ -2703,6 +2744,26 @@
     },
     "notes": "The app's own compound, from the word the Finnish Act on Residential Leases (481/1995) uses for reviewing a rent: tarkistaminen, justering. Swedish granskning means an inspection and is avoided. The English is a proposal."
   },
+  "sale_terms": {
+    "code": "saleTerms",
+    "definition": "The terms of buying Kotivalo Plus: the seller, the price and its changes, payment, ending, withdrawal, defects and changes. A section of the terms of use.",
+    "notes": "Kept apart from the terms of use (käyttöehdot), which apply to everyone; these apply to a buyer.",
+    "fi": {
+      "term": "myyntiehdot",
+      "match": ["myyntieh[dt]\\p{L}*"],
+      "status": "proposed"
+    },
+    "sv": {
+      "term": "försäljningsvillkor",
+      "match": ["försäljningsvillkor\\p{L}*"],
+      "status": "proposed"
+    },
+    "en": {
+      "term": "terms of sale",
+      "match": ["terms of sale"],
+      "status": "proposed"
+    }
+  },
   "share": {
     "code": "share",
     "codeNotes": "Basis points (5000 = 50 %), per ownership_periods row; shares add up to exactly 10000",
@@ -3296,6 +3357,47 @@
     },
     "codeNotes": "Category values `water_charge` (expense, paid to the housing company, row 2.2) and `tenant_water_charge` (income, paid by the tenant, row 2.1).",
     "notes": "One word, two senses: the labels tell them apart (to the housing company / from the tenant). The Tax Administration's English pages also say \"money towards a water bill\" for the tenant's payment; the 7H form's \"water charges\" is used for both. A water charge billed monthly by the housing company is a usage charge of the kind water (usage_charge); one-off water bills are entries."
+  },
+  "withdrawal_instructions": {
+    "code": "withdrawalInstructions",
+    "definition": "The official model text that tells a consumer how to withdraw and what follows, given with the withdrawal form.",
+    "notes": "The model of the Ministry of Justice decree 110/2014, annex I; in English annex I(A) of Directive 2011/83/EU. The heading of the form is peruuttamislomake / ångerblankett / withdrawal form.",
+    "fi": {
+      "term": "peruuttamisohje",
+      "match": ["peruuttamisoh[je]\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1978/38/fin@latest",
+          "quote": "tiedot voidaan antaa peruuttamisohjeessa"
+        }
+      ]
+    },
+    "sv": {
+      "term": "ångeranvisning",
+      "match": ["ångeranvisning\\p{L}*"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "finlex",
+          "url": "https://opendata.finlex.fi/finlex/avoindata/v1/akn/fi/act/statute-consolidated/1978/38/swe@latest",
+          "quote": "får ges i form av en ångeranvisning"
+        }
+      ]
+    },
+    "en": {
+      "term": "withdrawal instructions",
+      "match": ["withdrawal instructions", "instructions on withdrawal"],
+      "status": "verified",
+      "sources": [
+        {
+          "source": "kkv",
+          "url": "https://www.kkv.fi/en/consumer-affairs/online-stores/obligation-to-provide-information-in-online-stores/",
+          "quote": "the Ministry of Justice Decree on the withdrawal form and withdrawal instructions (110/2014)"
+        }
+      ]
+    }
   },
   "year_summary": {
     "code": "yearSummary",

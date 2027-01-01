@@ -1,4 +1,13 @@
-import { link, p, strong, support, ul, type LegalDocument } from './types'
+import {
+  link,
+  p,
+  seller,
+  strong,
+  support,
+  ul,
+  withdrawalFormBlock,
+  type LegalDocument,
+} from './types'
 
 export const termsEn: LegalDocument = {
   title: 'Terms of use',
@@ -66,8 +75,116 @@ export const termsEn: LegalDocument = {
       heading: 'Liability',
       blocks: [
         p(
-          'The service is provided as is, without any warranty that it works, is available or is free of errors. The administrator is not liable for damage caused by using the service or by its being unavailable, unless mandatory law requires otherwise. Download your data from the account page regularly if you want a copy of your own.',
+          'The free version is provided as is, without any warranty that it works, is available or is free of errors. The administrator is not liable for damage caused by using the free version or by its being unavailable, unless mandatory law requires otherwise.',
         ),
+        p(
+          'The statutory liability for defects applies to Kotivalo Plus. It is described in the terms of sale of Kotivalo Plus.',
+        ),
+        p(
+          'Download your data from the account page regularly if you want to keep a copy of your own.',
+        ),
+      ],
+    },
+    {
+      id: 'myyntiehdot',
+      heading: 'Terms of sale of Kotivalo Plus',
+      blocks: [
+        p(
+          'These terms apply to buying Kotivalo Plus. The other terms of use apply to Plus too.',
+        ),
+        ul(
+          [strong('Seller.'), ' ', seller, ', ', support, '.'],
+          [
+            strong('What you buy.'),
+            ' What Kotivalo Plus includes and its limits of use are told on the purchase page and in the order confirmation. You get Plus when the payment has been confirmed. Kotivalo works in an up-to-date browser and needs an internet connection.',
+          ],
+          [
+            strong('Price.'),
+            ' The price is the one shown on the purchase page and in the order confirmation. The price of a paid period doesn’t change.',
+          ],
+          [
+            strong('Changing the price.'),
+            ' The seller may raise the price of a running subscription only if the costs of providing Kotivalo Plus rise: the prices of server, AI, email or payment services, or value added tax or another tax on the sale. A rise is at most the rise of the costs and at most 10% a year. If these costs fall substantially, the price is lowered accordingly. The change and its reason are told by email at least a month before it takes effect, and the new price is charged at the next renewal at the earliest. If you don’t accept the new price, you can end the subscription before it.',
+          ],
+          [
+            strong('Payment.'),
+            ' You pay by card in advance, for a year or a month at a time. Stripe handles the payment. When the subscription renews, the payment is charged to the same card. If the charge fails, it is tried again, and you keep Plus meanwhile. If the payment doesn’t succeed on the new tries either, the subscription ends.',
+          ],
+          [
+            strong('Duration and ending.'),
+            ' The subscription continues until you end it. You can end it at any time on the account page, and you keep Plus until the end of the paid period. When you end the subscription yourself, the unused time is not refunded. Deleting your account ends the subscription at once.',
+          ],
+          [
+            strong('Withdrawal.'),
+            ' You can withdraw from the purchase within 14 days without giving a reason, and you get the whole payment back. The instructions and the form are in the ',
+            link('next section', '#peruuttaminen'),
+            '.',
+          ],
+          [
+            strong('Defects.'),
+            ' The seller has a statutory liability for defects in the digital service. If Plus doesn’t work as promised, write to ',
+            support,
+            '. You have the right to require that the defect is put right. If it isn’t, you can by law require a price reduction or cancel the contract. You may also have a right to damages.',
+          ],
+          [
+            strong('Changes to the service.'),
+            ' Kotivalo Plus may be changed if the law or a decision or instruction of an authority requires it, if it is needed for data security or to prevent misuse, if a service provider or source of information that a feature needs changes or stops, or when a feature is improved or replaced with a corresponding one. The daily limits of the AI features may be lowered if the costs of using AI rise substantially. A change costs you nothing, and it is told in the app. If a change harms your use more than slightly, we tell you by email at least 30 days ahead. You can then cancel the contract within 30 days of the notice or of the change, whichever is later.',
+          ],
+          [
+            strong('Changes to the terms.'),
+            ' If you don’t accept a new version of the terms of use, you can cancel the contract.',
+          ],
+          [
+            strong('When unused time is refunded.'),
+            ' You get the price of the unused time back if you cancel the contract for a reason given above, if Kotivalo or Kotivalo Plus is closed down or if the administrator closes your account. Closing down is told by email at least 30 days ahead.',
+          ],
+          [
+            strong('Disputes.'),
+            ' First contact ',
+            support,
+            '. If the matter isn’t resolved, you get help from consumer advice (',
+            link(
+              'kkv.fi/en/consumer-affairs',
+              'https://www.kkv.fi/en/consumer-affairs/consumer-advisory-services/',
+            ),
+            ') and you can take it to the Consumer Disputes Board (',
+            link('www.kuluttajariita.fi', 'https://www.kuluttajariita.fi/en/'),
+            ').',
+          ],
+        ),
+      ],
+    },
+    {
+      id: 'peruuttaminen',
+      heading: 'Withdrawing from a purchase of Kotivalo Plus',
+      blocks: [
+        p(strong('Right of withdrawal')),
+        p(
+          'You have the right to withdraw from this contract within 14 days without giving any reason.',
+        ),
+        p(
+          'The withdrawal period will expire after 14 days from the day of the conclusion of the contract.',
+        ),
+        p(
+          'To exercise the right of withdrawal, you must inform us (',
+          seller,
+          ', ',
+          support,
+          ') of your decision to withdraw from this contract by an unequivocal statement (e.g. a letter sent by post or email). You may use the attached model withdrawal form, but it is not obligatory.',
+        ),
+        p(
+          'You can also exercise your right of withdrawal online at ',
+          link('kotivalo.app/account', '/account'),
+          ' (on the account page, Withdraw from the purchase). If you use this online feature, we will send you an acknowledgement of receipt of the withdrawal on a durable medium (e.g. by email), including its content and the date and time of its submission, without undue delay.',
+        ),
+        p(
+          'To meet the withdrawal deadline, it is sufficient for you to send your communication concerning your exercise of the right of withdrawal before the withdrawal period has expired.',
+        ),
+        p(strong('Effects of withdrawal')),
+        p(
+          'If you withdraw from this contract, we shall reimburse to you all payments received from you, including the costs of delivery (with the exception of the supplementary costs resulting from your choice of a type of delivery other than the least expensive type of standard delivery offered by us), without undue delay and in any event not later than 14 days from the day on which we are informed about your decision to withdraw from this contract. We will carry out such reimbursement using the same means of payment as you used for the initial transaction, unless you have expressly agreed otherwise; in any event, you will not incur any fees as a result of such reimbursement.',
+        ),
+        withdrawalFormBlock,
       ],
     },
     {
@@ -109,7 +226,7 @@ export const termsEn: LegalDocument = {
             strong('Subprocessors.'),
             ' Kotivalo uses the service providers named in the ',
             link('privacy notice', '/privacy'),
-            ' (Cloudflare and Resend). Tenants’ data is stored in Cloudflare’s database and file storage in the EU. New subprocessors are announced with a new version of the terms, and you can object to the change by deleting your account.',
+            ' (Cloudflare, Resend and Mistral AI). Tenants’ data is stored in Cloudflare’s database and file storage in the EU. New subprocessors are announced with a new version of the terms, and you can object to the change by deleting your account.',
           ],
           [
             strong('Security.'),
