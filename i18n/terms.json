@@ -2869,6 +2869,9 @@
       "match": ["prenumeration\\p{L}*"],
       "avoid": ["abonnemang\\p{L}*"],
       "status": "derived",
+      "except": {
+        "plus_withdrawal_form_ordered": "The official model form's \"Tilauspäivä\" is the day of the order, not a subscription."
+      },
       "sources": [
         {
           "source": "kkv",
@@ -2881,6 +2884,9 @@
       "term": "subscription",
       "match": ["subscriptions?"],
       "status": "verified",
+      "except": {
+        "plus_withdrawal_form_ordered": "The official model form's \"Tilauspäivä\" is the day of the order, not a subscription."
+      },
       "sources": [
         {
           "source": "kkv",

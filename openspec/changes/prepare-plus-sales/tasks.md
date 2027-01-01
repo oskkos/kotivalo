@@ -18,10 +18,10 @@ The PR is a draft until group 5. Selling stays closed in production throughout (
 
 ## 3. The seller and the order confirmation
 
-- [ ] 3.1 `src/lib/seller.ts`: `SELLER` with the name, the business ID, and `address` and `phone` as `null`; `SELLER_NAME` moves there. The check of 1.3 asks for both before `PLUS_SALES` may be `open` in production.
-- [ ] 3.2 Read the model withdrawal form in the Ministry of Justice's decree (Finlex). If it can't be read from here, ask the owner to paste it. Don't write it from memory.
-- [ ] 3.3 The order confirmation with what Plus includes, how to withdraw, the seller, the Consumer Disputes Board and the withdrawal form (design decision 7), with its messages in Finnish, Swedish and English through the `translate` skill (new terms in the term bank if needed: the withdrawal form, the Consumer Disputes Board). Unit tests with a complete seller and with a missing phone number, in all three languages.
-- [ ] 3.4 Playwright: "The confirmation arrives after buying" reads the new parts from the test inbox.
+- [x] 3.1 `src/lib/seller.ts`: `SELLER` with the name, the business ID, and `address` and `phone` as `null`; `SELLER_NAME` moves there. The check of 1.3 asks for both before `PLUS_SALES` may be `open` in production.
+- [x] 3.2 Read the model withdrawal form in the Ministry of Justice's decree (Finlex). If it can't be read from here, ask the owner to paste it. Don't write it from memory.
+- [x] 3.3 The order confirmation with what Plus includes, how to withdraw, the seller, the Consumer Disputes Board and the withdrawal form (design decision 7), with its messages in Finnish, Swedish and English through the `translate` skill (new terms in the term bank if needed: the withdrawal form, the Consumer Disputes Board). Unit tests with a complete seller and with a missing phone number, in all three languages.
+- [x] 3.4 Playwright: "The confirmation arrives after buying" reads the new parts from the test inbox.
 
 ## 4. The purchase page
 

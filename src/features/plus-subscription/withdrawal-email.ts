@@ -3,7 +3,8 @@
 // sent, which the law asks for. True also when the refund is still to come.
 import { formatDay, formatDayTime } from '#/lib/format'
 import type { PlusInterval } from '#/lib/plus-price'
-import { SELLER_NAME, supportAddress } from '#/lib/support'
+import { SELLER } from '#/lib/seller'
+import { supportAddress } from '#/lib/support'
 import { m } from '#/paraglide/messages.js'
 import type { Locale } from '#/paraglide/runtime.js'
 import type { EmailMessage } from '#/server/email/email'
@@ -48,7 +49,7 @@ export function withdrawalEmail(options: {
       ),
       m.plus_withdraw_email_refund({}, { locale }),
       m.plus_order_email_seller(
-        { name: SELLER_NAME, address: supportAddress(locale) },
+        { name: SELLER.name, address: supportAddress(locale) },
         { locale },
       ),
     ],

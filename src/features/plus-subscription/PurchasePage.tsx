@@ -15,48 +15,20 @@ import { CheckMark } from '#/components/CheckMark'
 import { Page } from '#/components/Page'
 import { PlusMark } from '#/components/PlusMark'
 import { ReasonAlert } from '#/components/ReasonAlert'
-import { formatFileSize, formatMoney } from '#/lib/format'
+import { formatMoney } from '#/lib/format'
 import {
   plusPrice,
   plusYearlySaving,
   type PlusInterval,
 } from '#/lib/plus-price'
 import { m } from '#/paraglide/messages.js'
-import { PLUS_STORAGE_BYTES } from '#/server/files/quota'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
-import { AI_PAGES_PER_DAY } from '#/lib/receipt-reading'
-import { AI_QUESTIONS_PER_DAY } from '#/lib/tax-help'
+import { getLocale } from '#/paraglide/runtime.js'
+import { plusBenefits } from './benefits'
 import { startPlusPurchase } from './functions'
 import { SubscriptionHeader } from './SubscriptionHeader'
 import { useProviderPage } from './use-provider-page'
-
-const benefits = () => [
-  { title: m.plus_benefit_flats_title(), text: m.plus_benefit_flats_text() },
-  {
-    title: m.plus_benefit_reminders_title(),
-    text: m.plus_benefit_reminders_text(),
-  },
-  {
-    title: m.plus_benefit_receipts_title(),
-    text: m.plus_benefit_receipts_text({ pages: String(AI_PAGES_PER_DAY) }),
-  },
-  {
-    title: m.plus_benefit_invoices_title(),
-    text: m.plus_benefit_invoices_text(),
-  },
-  {
-    title: m.plus_benefit_tax_title(),
-    text: m.plus_benefit_tax_text({ questions: String(AI_QUESTIONS_PER_DAY) }),
-  },
-  { title: m.plus_benefit_owners_title(), text: m.plus_benefit_owners_text() },
-  {
-    title: m.plus_benefit_statistics_title({
-      storage: formatFileSize(PLUS_STORAGE_BYTES),
-    }),
-    text: m.plus_benefit_statistics_text(),
-  },
-]
 
 function PriceChoice(props: {
   interval: PlusInterval
@@ -123,7 +95,7 @@ export function PurchasePage(props: { onBack: () => void }) {
           </Typography>
         </Stack>
         <Stack component="ul" sx={{ gap: 1.5, m: 0, p: 0, listStyle: 'none' }}>
-          {benefits().map(({ title, text }) => (
+          {plusBenefits(getLocale()).map(({ title, text }) => (
             <Stack
               component="li"
               direction="row"

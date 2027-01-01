@@ -345,6 +345,15 @@ test.describe('The order confirmation email', () => {
     )
     expect(text).toContain('Voit päättää tilauksen milloin tahansa')
     expect(text).toContain('Voit peruuttaa oston')
+    for (const part of [
+      'Kotivalo Plussaan kuuluu',
+      'Oskari Kosonen, Y-tunnus 3675431-4',
+      'www.kuluttajariita.fi',
+      'Peruuttamislomake',
+      'suorittamista (*): Kotivalo Plus',
+    ]) {
+      expect(text).toContain(part)
+    }
   })
 })
 

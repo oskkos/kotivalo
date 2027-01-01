@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest'
-import { SELLER_NAME, supportAddress } from '#/lib/support'
+import { SELLER, type Seller } from '#/lib/seller'
+import { supportAddress } from '#/lib/support'
 import { orderConfirmationEmail } from './order-email'
 
 describe('The order confirmation', () => {
@@ -27,7 +28,9 @@ describe('The order confirmation', () => {
         started,
         renews,
         lastDay,
-        SELLER_NAME,
+        SELLER.name,
+        SELLER.businessId,
+        'www.kuluttajariita.fi',
         supportAddress(locale),
         'https://kotivalo.example/account',
         'https://kotivalo.example/terms',
@@ -37,4 +40,79 @@ describe('The order confirmation', () => {
       expect(email.idempotencyKey).toBe('plus-order-sub_1')
     },
   )
+})
+
+const complete = {
+  ...SELLER,
+  address: 'Esimerkkikatu 1, 00100 Helsinki',
+  phone: '+358 40 000 0000',
+}
+
+/** A year bought on 10.2.2027, as text with ordinary spaces. */
+function confirmation(locale: 'fi' | 'sv' | 'en', seller: Seller) {
+  return orderConfirmationEmail({
+    to: 'annika@example.com',
+    locale,
+    appUrl: 'https://kotivalo.example',
+    subscriptionId: 'sub_1',
+    interval: 'year',
+    amount: 4900,
+    startedAt: new Date('2027-02-10T12:00:00Z'),
+    renewsAt: new Date('2028-02-10T12:00:00Z'),
+    seller,
+  }).text.replaceAll('\u00a0', ' ')
+}
+
+describe('The order confirmation email', () => {
+  test('The confirmation has what the law asks for', () => {
+    const text = confirmation('fi', complete)
+
+    for (const part of [
+      'Oskari Kosonen, Y-tunnus 3675431-4',
+      'Osoite: Esimerkkikatu 1, 00100 Helsinki',
+      'Puhelin: +358 40 000 0000',
+      'tuki@kotivalo.app',
+      '24.2.2027',
+      'www.kuluttajariita.fi',
+      'Kotivalo Plussaan kuuluu\n- Ei asuntorajaa:',
+      'Päivässä luetaan enintään 20 sivua.',
+      'Peruuttamislomake\n',
+      'Vastaanottaja: Oskari Kosonen, Esimerkkikatu 1, 00100 Helsinki, tuki@kotivalo.app',
+      'suorittamista (*): Kotivalo Plus',
+      'Tilauspäivä (*)/Vastaanottopäivä (*): 10.2.2027',
+    ]) {
+      expect(text).toContain(part)
+    }
+  })
+
+  test.each([
+    ['sv', 'Adress:', 'Telefon:', 'Ångerblankett', '10.2.2027'],
+    ['en', 'Address:', 'Phone:', 'Withdrawal form', '10/02/2027'],
+  ] as const)(
+    'in %s it has the seller and the form',
+    (locale, address, phone, form, ordered) => {
+      const text = confirmation(locale, complete)
+
+      expect(text).toContain(`${address} ${complete.address}`)
+      expect(text).toContain(`${phone} ${complete.phone}`)
+      expect(text).toContain(form)
+      expect(text).toContain(`: ${ordered}`)
+    },
+  )
+})
+
+describe("The seller's details", () => {
+  test('A missing phone number leaves no gap', () => {
+    for (const [locale, label] of [
+      ['fi', 'Puhelin'],
+      ['sv', 'Telefon:'],
+      ['en', 'Phone'],
+    ] as const) {
+      const text = confirmation(locale, { ...complete, phone: null })
+
+      expect(text).not.toContain(label)
+      expect(text).toContain(complete.address)
+      expect(text).not.toMatch(/^- *$/m)
+    }
+  })
 })
