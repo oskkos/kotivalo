@@ -260,6 +260,11 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
     await expect(
       page.getByText(
+        /^Resend, Inc\..*tilausvahvistus, jossa on hinta.*vahvistus oston peruuttamisesta, jossa on ilmoituksessa antamasi nimi/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
         /tositteet säilytetään kuusi vuotta.*myös tilin poistamisen jälkeen/,
       ),
     ).toBeVisible()
