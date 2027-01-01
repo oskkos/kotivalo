@@ -1,7 +1,13 @@
 // Buying Kotivalo Plus and managing it (openspec: plus-subscription), on the
 // fake payment provider (PAYMENTS=fake). The server's scenarios are Workers
 // tests in src/features/plus-subscription/.
-import { expect, test, type Page, type TestInfo } from '@playwright/test'
+import {
+  expect,
+  test,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from '@playwright/test'
 import { deleteAccount, openDeleteAccount } from './support/account-deletion'
 import { checkAccessibility } from './support/axe'
 import { useFinnish } from './support/data-export'
@@ -140,6 +146,14 @@ test.describe('The Kotivalo Plus card on the account page', () => {
   })
 })
 
+/** Checks that `upper` is shown, and above `lower` on the page. */
+async function expectAbove(upper: Locator, lower: Locator) {
+  await expect(upper).toBeVisible()
+  await expect(lower).toBeVisible()
+  const [a, b] = await Promise.all([upper.boundingBox(), lower.boundingBox()])
+  expect(a?.y ?? Infinity).toBeLessThan(b?.y ?? 0)
+}
+
 test.describe('The purchase page', () => {
   test('The purchase page shows both prices', async ({ page }, testInfo) => {
     await annika(page)
@@ -153,7 +167,7 @@ test.describe('The purchase page', () => {
     await expect(
       page.getByRole('radio', { name: /^Kuukausi.*4,90\s€/ }),
     ).not.toBeChecked()
-    const terms = page.getByText(/^Tilaus uusiutuu .*14 päivän kuluessa/)
+    const terms = page.getByText(/^Tilaus uusiutuu, .*14 päivän kuluessa/)
     const buy = page.getByRole('button', { name: 'Hanki Kotivalo Plus' })
     const payment = page.getByText(/^Maksat kortilla/)
     const accept = page.getByRole('checkbox', {
@@ -202,6 +216,54 @@ test.describe('The purchase page', () => {
     await expect(
       page.getByRole('heading', { name: 'Fake payment page' }),
     ).toBeVisible()
+  })
+
+  test('The purchase page tells how a price change is told', async ({
+    page,
+  }) => {
+    await annika(page)
+    await useFinnish(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+
+    const told = page.getByText(
+      /Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta ennen/,
+    )
+    await expectAbove(
+      told,
+      page.getByRole('button', { name: 'Hanki Kotivalo Plus' }),
+    )
+    await expect(page.getByText(/samaan hintaan/)).toHaveCount(0)
+  })
+
+  test('The purchase page leads to the terms of sale', async ({ page }) => {
+    await annika(page)
+    await useFinnish(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+
+    await page
+      .getByRole('link', { name: 'Kotivalo Plussan myyntiehdot' })
+      .click()
+
+    await expect(page).toHaveURL(/\/terms#myyntiehdot$/)
+    await expect(
+      page.getByRole('heading', { name: 'Kotivalo Plussan myyntiehdot' }),
+    ).toBeInViewport()
+  })
+
+  test('The liability for defects is told before the order', async ({
+    page,
+  }) => {
+    await annika(page)
+    await useFinnish(page)
+    await page.goto('/plus')
+    await waitForHydration(page)
+
+    await expectAbove(
+      page.getByText(/Kotivalo Plussaa koskee lakisääteinen virhevastuu/),
+      page.getByRole('button', { name: 'Hanki Kotivalo Plus' }),
+    )
   })
 
   test('No coming features on the purchase page', async ({ page }) => {
@@ -412,6 +474,9 @@ test.describe('The order confirmation email', () => {
       'www.kuluttajariita.fi',
       'Peruuttamislomake',
       'suorittamista (*): Kotivalo Plus',
+      'Kotivalo Plussan myyntiehdot',
+      'Myyjällä on lakisääteinen vastuu digitaalisen palvelun virheistä.',
+      'Teillä on oikeus peruuttaa tämä sopimus 14 päivän kuluessa',
     ]) {
       expect(text).toContain(part)
     }

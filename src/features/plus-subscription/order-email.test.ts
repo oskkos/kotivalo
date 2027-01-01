@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { legalDocument } from '#/features/privacy/content'
 import { SELLER, type Seller } from '#/lib/seller'
 import { supportAddress } from '#/lib/support'
 import { orderConfirmationEmail } from './order-email'
@@ -83,6 +84,57 @@ describe('The order confirmation email', () => {
     ]) {
       expect(text).toContain(part)
     }
+  })
+
+  test('No promise of an unchanging price', () => {
+    const text = confirmation('fi', complete)
+
+    expect(text).toContain(
+      'Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta ennen.',
+    )
+    expect(text).not.toContain('samaan hintaan')
+  })
+
+  test.each(['fi', 'sv', 'en'] as const)(
+    'The confirmation has the terms of sale as text (%s)',
+    (locale) => {
+      const text = confirmation(locale, complete)
+      const sections = legalDocument('terms', locale).sections.filter(
+        ({ id }) => id !== undefined,
+      )
+
+      expect(sections).toHaveLength(2)
+      for (const { heading, blocks } of sections) {
+        expect(text).toContain(heading)
+        const parts = blocks.flatMap((block) => {
+          switch (block.kind) {
+            case 'paragraph':
+              return block.parts
+            case 'list':
+              return block.items.flat()
+            case 'withdrawal-form':
+              return []
+          }
+        })
+        for (const part of parts) {
+          const words =
+            typeof part === 'string' ? part : 'text' in part ? part.text : ''
+          expect(text).toContain(words.replaceAll('\u00a0', ' ').trim())
+        }
+      }
+      expect(text).toContain('https://kotivalo.example/account')
+      expect(text).toContain(
+        `3675431-4, ${complete.address}, ${complete.phone}, ${supportAddress(locale)}`,
+      )
+    },
+  )
+
+  test('The confirmation has one withdrawal form', () => {
+    const text = confirmation('fi', complete)
+
+    expect(text.match(/^Peruuttamislomake$/gm)).toHaveLength(1)
+    expect(text.match(/Tilauspäivä \(\*\)/g)).toHaveLength(1)
+    expect(text).toContain('Tilauspäivä (*)/Vastaanottopäivä (*): 10.2.2027')
   })
 
   test.each([
