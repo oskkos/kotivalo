@@ -134,7 +134,7 @@ export const termsSv: LegalDocument = {
             strong('Ändringar av villkoren.'),
             ' Om du inte godkänner en ny version av användarvillkoren kan du häva avtalet. Skriv i så fall till ',
             support,
-            ' innan du raderar ditt konto: vi avslutar prenumerationen och återbetalar priset för den oanvända tiden.',
+            ' innan du raderar ditt konto: vi avslutar prenumerationen och återbetalar priset för den oanvända tiden. Du får återbetalningen också om du redan har raderat ditt konto.',
           ],
           [
             strong('När den oanvända tiden återbetalas.'),

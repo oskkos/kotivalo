@@ -134,7 +134,7 @@ export const termsFi: LegalDocument = {
             strong('Muutokset ehtoihin.'),
             ' Jos et hyväksy käyttöehtojen uutta versiota, voit purkaa sopimuksen. Kirjoita silloin osoitteeseen ',
             support,
-            ', ennen kuin poistat tilisi: päätämme tilauksen ja palautamme käyttämättömän ajan hinnan.',
+            ', ennen kuin poistat tilisi: päätämme tilauksen ja palautamme käyttämättömän ajan hinnan. Saat hyvityksen, vaikka olisit jo poistanut tilisi.',
           ],
           [
             strong('Milloin käyttämätön aika hyvitetään.'),

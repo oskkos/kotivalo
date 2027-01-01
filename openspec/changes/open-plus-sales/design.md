@@ -117,7 +117,7 @@ The visitor's page asks `plusForSale` through a server function that needs no se
 
 ### 11. Rejecting new terms (after the review)
 
-Withdrawing is a right the law gives, so `/plus/withdraw` opens without accepting a new version of the terms, as the account pages do. A buyer who cancels because of new terms writes to the support address before deleting the account: deleting ends the subscription without a refund, and refunds of unused time are made by hand. The terms of sale and the acceptance page both say so. The sentences were written after the owner approved the decision, not the wording.
+Withdrawing is a right the law gives, so `/plus/withdraw` opens without accepting a new version of the terms, as the account pages do. A buyer who cancels because of new terms writes to the support address before deleting the account: deleting ends the subscription without a refund, and refunds of unused time are made by hand. The terms of sale and the acceptance page both say so. Writing first is advice, not a condition: the terms say that the refund is paid also when the account is already deleted, as the payment can still be found at Stripe. The sentences were written after the owner approved the decision, not the wording.
 
 ### 12. Following the first orders
 
