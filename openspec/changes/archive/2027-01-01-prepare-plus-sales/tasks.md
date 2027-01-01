@@ -39,5 +39,5 @@ The PR is a draft until group 5. Selling stays closed in production throughout (
 
 ## 6. Review and archive
 
-- [ ] 6.1 CI green on the last push; the `pr-review` skill, its findings fixed, CI green again.
-- [ ] 6.2 `openspec archive prepare-plus-sales` as the PR's last commit.
+- [x] 6.1 CI green on the last push; the `pr-review` skill, its findings fixed, CI green again.
+- [x] 6.2 `openspec archive prepare-plus-sales` as the PR's last commit.
