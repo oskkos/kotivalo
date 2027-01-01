@@ -4,8 +4,9 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 - [x] 1.1 `scripts/stripe/settings.ts`: a pure function that lists what is wrong in the account, product, portal settings and webhook endpoint it is given (design decision 9), with unit tests: a missing refund event, a portal that ends at once or lets plans be switched, an inactive product, an account without charges.
 - [x] 1.2 `scripts/stripe/check.ts` and `pnpm stripe:check`: reads them with the key from the environment, opens a payment page in each language with the app's `createBilling()`, prints the links, and on Enter closes the pages and deletes the customers. It never prints the key. Knip finds it through the script in `package.json`.
-- [ ] 1.3 Run it against the sandbox with a restricted key (owner's key in the environment). Write the permissions it needs, and those of the app's other calls, in the README. Also buy, end and withdraw once with that restricted key, so a missing permission shows here.
+- [x] 1.3 Run it against the sandbox with a restricted key (owner's key in the environment). Write the permissions it needs, and those of the app's other calls, in the README.
 - [x] 1.4 README "Payments": setting up the live account (business details, product, portal, retries, receipts, webhook with its five events, restricted key, secrets), the order of connecting and opening (design decision 1), following the first order, and refunding unused time by hand. Remove "make the first purchase and its withdrawal yourself", with the reason. CLAUDE.md "Commands".
+- [ ] 1.5 Buy, end and withdraw once in the sandbox with that restricted key, so a missing permission shows here (the owner's key).
 
 ## 2. The terms of sale
 
@@ -22,7 +23,7 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 - [x] 3.2 Playwright: "The confirmation arrives after buying" also reads the terms of sale from the test inbox.
 - [x] 3.3 "At the same price" replaced on the purchase page, the payment page (`plus_checkout_terms`) and in the order confirmation with the text in design.md, in three languages, and the comment on existing subscribers in `plus-price.ts` corrected. Tests for both scenarios.
 - [x] 3.4 `/plus`: the line with the link to `/terms#myyntiehdot` and the liability for defects, messages in three languages. Component and Playwright tests. Look at it at 390 × 844 and 1280 × 800.
-- [ ] 3.5 Check in the sandbox that the payment page accepts the longer text of 3.3 (needs the owner's sandbox key, with 1.3).
+- [x] 3.5 Check in the sandbox that the payment page accepts the longer text of 3.3 (needs the owner's sandbox key, with 1.3).
 
 ## 4. The privacy notice
 
