@@ -206,3 +206,12 @@ The tenancies file of the data export (`vuokrasuhteet.csv` in Finnish) ("What th
 - **WHEN** `Aino Koski`'s rent from `2027-01-01` stores the index month `2026-11-01` and the figure 2409, and `Annika` downloads her data
 - **THEN** `vuokrat.csv`'s row of that rent has `2026-11` and `2409`, and the rows of her earlier rents have them empty
 
+### Requirement: What is new in the data export
+The account file of the data export ("What the data export contains") SHALL have the id of the newest entry of what is new that the user has seen, and SHALL leave it empty for a user who has seen none.
+
+**No Playwright test:** the export's content is checked in Vitest, as in "What the data export contains".
+
+#### Scenario: The seen entry in the export
+- **WHEN** Annika has seen the entry `rent-increase` as the newest and downloads her data
+- **THEN** the account file has `rent-increase` as the newest entry of what is new she has seen
+
