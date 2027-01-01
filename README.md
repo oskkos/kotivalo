@@ -309,7 +309,7 @@ pnpm exec wrangler secret put STRIPE_WEBHOOK_SECRET --env production
 
 ### The restricted key's permissions
 
-Listed from the calls the code makes. **Not yet tried with a restricted key**: Stripe's answer to a refused call names the permission that is missing.
+Listed from the calls the code makes. Tried in the sandbox with a restricted key on 2027-01-01 by `pnpm stripe:check`: customers, the payment page and closing it, and reading the product, the portal's settings and the webhook endpoints. **Not yet tried with one**: managing and ending a subscription, and the refund of a withdrawal. Stripe's answer to a refused call names the permission that is missing.
 
 | Resource                      | Permission | Used for                                   |
 | ----------------------------- | ---------- | ------------------------------------------ |
@@ -322,7 +322,7 @@ Listed from the calls the code makes. **Not yet tried with a restricted key**: S
 | Products                      | read       | the check                                  |
 | Webhook Endpoints             | read       | the check                                  |
 
-The check also reads the account's own details (`GET /v1/account`). If a restricted key can't, it says so, and the public business details are looked at on the payment page.
+The check also reads the account's own details (`GET /v1/account`), which needs _Accounts_ read (`connected_account_read`). The app itself never does, so the permission is only for the check: without it the check reports the account as not read and fails, and the public business details are looked at on the payment page.
 
 ### Checking the account without paying
 
