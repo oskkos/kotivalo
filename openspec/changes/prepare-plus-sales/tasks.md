@@ -2,12 +2,12 @@ The PR is a draft until group 5. Selling stays closed in production throughout (
 
 ## 1. A switch for new purchases
 
-- [ ] 1.1 `PLUS_SALES` in all four environments of `wrangler.jsonc` (`open` locally and on staging, `closed` in production and the demo), `pnpm cf-typegen`. `plusForSale` in the request context (design decision 1): an unknown or missing value throws and names the setting; the header `x-test-sales: closed`, read only when `PAYMENTS` is `fake`.
-- [ ] 1.2 `startPurchase`, `getSubscription().forSale`, `/plus`, the account card and the new flat page ask `plusForSale`; the portal, the withdrawal, the refresh, the webhook, the deletion and the address change keep asking for the provider. `/plus/ready` redirects to `/account` only without a provider.
-- [ ] 1.3 The conditions for production as a pure function that lists what is missing (design decision 2), with tests over made-up settings and over `wrangler.jsonc`. The seller's address and phone number join in group 3.
-- [ ] 1.4 Workers tests: a purchase refused with no customer created, a renewal's event followed, a withdrawal, all with new purchases closed.
-- [ ] 1.5 `closeNewPurchases(page)` in `e2e/support/payments.ts` and its README. Playwright in `e2e/plus-subscription.spec.ts`: new purchases are closed; a subscriber manages and withdraws; a payment page opened before the closing is honoured.
-- [ ] 1.6 README "Payments" (the two settings and the order of using them), CLAUDE.md "Payments", CONCEPT.md §4.6, `docs/agents/current-state.md`. Update the reason of the `plus-subscription` rows in `docs/guide/not-in-guide.json` only where it is no longer true.
+- [x] 1.1 `PLUS_SALES` in all four environments of `wrangler.jsonc` (`open` locally and on staging, `closed` in production and the demo), `pnpm cf-typegen`. `plusForSale` in the request context (design decision 1): an unknown or missing value throws and names the setting; the header `x-test-sales: closed`, read only when `PAYMENTS` is `fake`.
+- [x] 1.2 `startPurchase`, `getSubscription().forSale`, `/plus`, the account card and the new flat page ask `plusForSale`; the portal, the withdrawal, the refresh, the webhook, the deletion and the address change keep asking for the provider. `/plus/ready` redirects to `/account` only without a provider.
+- [x] 1.3 The conditions for production as a pure function that lists what is missing (design decision 2), with tests over made-up settings and over `wrangler.jsonc`. The seller's address and phone number join in group 3.
+- [x] 1.4 Workers tests: a purchase refused with no customer created, a renewal's event followed, a withdrawal, all with new purchases closed.
+- [x] 1.5 `closeNewPurchases(page)` in `e2e/support/payments.ts` and its README. Playwright in `e2e/plus-subscription.spec.ts`: new purchases are closed; a subscriber manages and withdraws; a payment page opened before the closing is honoured.
+- [x] 1.6 README "Payments" (the two settings and the order of using them), CLAUDE.md "Payments", CONCEPT.md §4.6, `docs/agents/current-state.md`. Update the reason of the `plus-subscription` rows in `docs/guide/not-in-guide.json` only where it is no longer true.
 
 ## 2. A refund that fails later
 

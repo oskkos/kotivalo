@@ -60,6 +60,7 @@ beforeEach(async () => {
     email: 'annika@example.com',
     locale: 'fi',
     billing: createFakeBilling(),
+    plusForSale: true,
     subscriptions,
     plans,
     users: userRepository(db),
@@ -118,6 +119,46 @@ describe('Where Kotivalo Plus is sold', () => {
     await pay()
 
     expect(await deliver({}, { billing: undefined })).toBe(404)
+    expect(await plans.hasPlus('annika')).toBe(false)
+  })
+
+  /** Annika's deps while new purchases are closed and the provider is there. */
+  const salesClosed = () => ({ ...deps, plusForSale: false })
+
+  test('A purchase is refused when new purchases are closed', async () => {
+    const result = await startPurchase(salesClosed(), 'year')
+
+    expect(result).toEqual({ ok: false, reason: 'plus_not_for_sale' })
+    expect(await subscriptions.findByUser('annika')).toBeUndefined()
+    expect(fakeProvider.customers()).toEqual([])
+    expect(events()).toEqual(['plus.purchase_refused'])
+  })
+
+  test('A renewal is followed while new purchases are closed', async () => {
+    await pay()
+    await deliver()
+    const [subscription] = fakeProvider.subscriptions(customerId())
+    subscription.periodEnd = new Date('2029-01-10T12:00:00Z')
+
+    expect(await deliver({}, { plusForSale: false })).toBe(200)
+
+    expect(await getSubscription(salesClosed())).toMatchObject({
+      forSale: false,
+      hasPlus: true,
+      subscription: { renewsOn: '2029-01-10' },
+    })
+  })
+
+  test('a subscriber withdraws while new purchases are closed', async () => {
+    await pay()
+    await deliver()
+
+    expect(await openManagement(salesClosed())).toMatchObject({ ok: true })
+    expect(await withdrawPurchase(salesClosed(), 'Annika')).toEqual({
+      ok: true,
+      refunded: true,
+    })
+    expect(fakeProvider.subscriptions(customerId())[0].refunded).toBe(4900)
     expect(await plans.hasPlus('annika')).toBe(false)
   })
 

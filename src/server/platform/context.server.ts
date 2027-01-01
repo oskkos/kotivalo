@@ -11,7 +11,7 @@ import type { SendPush } from '#/server/push/message'
 import type { Seal } from '#/server/seal/seal'
 import { createAi } from './ai.server'
 import { createAuth } from './auth.server'
-import { createBilling } from './billing.server'
+import { createBilling, plusSalesOpen } from './billing.server'
 import { createDb, type Db } from './db.server'
 import { createIndexSource } from './index-source.server'
 import { createSendEmail, testHooksOpen } from './mailer.server'
@@ -47,11 +47,17 @@ export interface RequestContext {
    */
   readonly auth: Auth
   /**
-   * The payment provider, created on first use; `undefined` when nothing is
-   * sold (`PAYMENTS` is `off`, or the fake with `x-test-payments: off`). See
+   * The payment provider, created on first use; `undefined` when there is none
+   * (`PAYMENTS` is `off`, or the fake with `x-test-payments: off`). See
    * src/server/billing/billing.ts.
    */
   readonly billing: Billing | undefined
+  /**
+   * Whether a new purchase of Plus can be started: there is a provider and
+   * `PLUS_SALES` is `open` (the fake also obeys `x-test-sales: closed`).
+   * Managing, withdrawing and the provider's events ask `billing`, not this.
+   */
+  readonly plusForSale: boolean
   /**
    * The AI provider, created on first use; `undefined` when AI is off
    * (`AI_PROVIDER` is `off`). See src/server/ai/ai.ts.
@@ -122,6 +128,12 @@ export function getRequestContext(): RequestContext {
     get billing() {
       billing ??= { provider: createRequestBilling() }
       return billing.provider
+    },
+    get plusForSale() {
+      const open = plusSalesOpen(env, {
+        closed: getRequest().headers.get('x-test-sales') === 'closed',
+      })
+      return open && this.billing !== undefined
     },
     get ai() {
       ai ??= {

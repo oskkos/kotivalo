@@ -259,15 +259,20 @@ Check who has Plus: `SELECT u.email, p.source, p.granted_at, p.expires_at FROM p
 
 ## Payments
 
-Kotivalo Plus is bought through Stripe Checkout and managed in Stripe's customer portal (openspec: `plus-subscription`). The Worker calls Stripe with `fetch`; there is no SDK. `PAYMENTS` in `wrangler.jsonc` picks the provider, as `EMAIL_TRANSPORT` does:
+Kotivalo Plus is bought through Stripe Checkout and managed in Stripe's customer portal (openspec: `plus-subscription`). The Worker calls Stripe with `fetch`; there is no SDK. Two settings in `wrangler.jsonc` decide what is possible. `PAYMENTS` picks the provider, as `EMAIL_TRANSPORT` does:
 
-| `PAYMENTS` | Where                           | What it does                                                                                 |
-| ---------- | ------------------------------- | -------------------------------------------------------------------------------------------- |
-| `off`      | production, until selling opens | Nothing is sold: no purchase page, no button, no call to Stripe, and the webhook answers 404 |
-| `fake`     | local runs, tests, CI           | A provider in memory; its payment page is `/api/test/payments`; no network                   |
-| `stripe`   | staging                         | Stripe's **test mode**                                                                       |
+| `PAYMENTS` | Where                           | What it does                                                                  |
+| ---------- | ------------------------------- | ----------------------------------------------------------------------------- |
+| `off`      | production, until selling opens | No provider: no purchase page, no call to Stripe, and the webhook answers 404 |
+| `fake`     | local runs, tests, CI           | A provider in memory; its payment page is `/api/test/payments`; no network    |
+| `stripe`   | staging                         | Stripe's **test mode**                                                        |
 
-`STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` stops `PAYMENTS` from opening in production before the privacy notice names Stripe and the terms have the terms of sale.
+`PLUS_SALES` (`open` or `closed`) says whether a **new purchase** can be started; it is `open` locally and on staging and `closed` in production and the demo. With `closed` and a provider there is no purchase page and no button, but subscribers still manage, end, renew and withdraw, Plus still follows their subscription, and a payment page opened before the closing can still be paid (up to 24 hours).
+
+- **To stop selling**, set `PLUS_SALES` to `closed`. Don't turn `PAYMENTS` off while anyone has a subscription: that also stops their events, managing and withdrawing.
+- **To open selling**, first set `PAYMENTS` to `stripe` with its secrets and product, keeping `PLUS_SALES` `closed`: the live connection can be checked and no personal data goes to Stripe. Set `PLUS_SALES` to `open` last.
+
+`STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` checks production’s settings: `PAYMENTS` `stripe` needs Stripe’s secrets and the product, and `PLUS_SALES` `open` also the privacy notice naming Stripe and the terms having the terms of sale.
 
 ### Setting up Stripe's test mode (once)
 
