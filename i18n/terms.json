@@ -720,7 +720,7 @@
   "defect_liability": {
     "code": "defectLiability",
     "definition": "The seller's statutory liability for a defect in what was sold, here in the digital service Kotivalo Plus. It is told before the order and cannot be limited by contract.",
-    "notes": "The Consumer Protection Act, chapter 6, section 9, requires a mention of it before the order, and chapter 5 a states it. Not a warranty (takuu / garanti), which a seller gives of its own accord. The Consumer Authority's Swedish pages also say felansvar; the app keeps the Act's ansvar för fel. Directive 2011/83 calls it the legal guarantee of conformity.",
+    "notes": "The Consumer Protection Act, chapter 6, section 9, requires a mention of it before the order, and chapter 5 a states it. Not a warranty (takuu / garanti), which a seller gives of its own accord. The Consumer Authority's and Suomi.fi's Swedish pages also say felansvar; the app keeps the Act's ansvar för fel. The Consumer Authority's English page also says liability for lack of conformity; the app keeps its plainer liability for defects. Directive 2011/83 calls it the legal guarantee of conformity.",
     "fi": {
       "term": "virhevastuu",
       "match": ["virhevastuu\\p{L}*"],
@@ -3364,7 +3364,7 @@
     "notes": "The model of the Ministry of Justice decree 110/2014, annex I; in English annex I(A) of Directive 2011/83/EU. The heading of the form is peruuttamislomake / ångerblankett / withdrawal form.",
     "fi": {
       "term": "peruuttamisohje",
-      "match": ["peruuttamisoh[je]\\p{L}*"],
+      "match": ["peruuttamisohje\\p{L}*"],
       "status": "verified",
       "sources": [
         {
