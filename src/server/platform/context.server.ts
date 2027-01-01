@@ -213,16 +213,14 @@ export function clientIp(headers: Headers, hooksOpen: boolean): string {
  * guide's capture and the closed scenarios of the browser tests).
  */
 function createRequestBilling(): Billing | undefined {
-  // STRIPE_WEBHOOK_SECRET is a secret that only the live deployments that
-  // receive webhooks have, so wrangler's generated types don't list it.
-  const secrets = env as { STRIPE_WEBHOOK_SECRET?: string }
   return createBilling(
     {
       PAYMENTS: env.PAYMENTS,
       APP_ENVIRONMENT: env.APP_ENVIRONMENT,
       STRIPE_PRODUCT_ID: env.STRIPE_PRODUCT_ID,
       STRIPE_SECRET_KEY: env.STRIPE_SECRET_KEY,
-      STRIPE_WEBHOOK_SECRET: secrets.STRIPE_WEBHOOK_SECRET,
+      // Only production receives webhooks, so only it has this secret.
+      STRIPE_WEBHOOK_SECRET: env.STRIPE_WEBHOOK_SECRET,
     },
     { closed: getRequest().headers.get('x-test-payments') === 'off' },
   )

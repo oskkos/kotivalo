@@ -303,6 +303,14 @@ describe('Where Kotivalo Plus is sold', () => {
     expect(wranglerConfig().env.production.vars.PLUS_SALES).toBe('closed')
   })
 
+  test("Production is connected to Stripe with a product that isn't staging's", () => {
+    const { production, staging } = wranglerConfig().env
+    expect(production.vars.PAYMENTS).toBe('stripe')
+    expect(production.vars.STRIPE_PRODUCT_ID).not.toBe(
+      staging.vars.STRIPE_PRODUCT_ID,
+    )
+  })
+
   test("Production's settings meet their conditions", () => {
     const { vars, secrets } = wranglerConfig().env.production
     expect(
