@@ -282,7 +282,8 @@ No purchase is made with a real card to try the live account: Stripe's services 
 2. Make a product, _Kotivalo Plus_. Put its id (`prod_…`) in `env.staging.vars.STRIPE_PRODUCT_ID`.
 3. Settings → Billing → Customer portal: let customers update their payment method and see their invoices; let them cancel subscriptions **at the end of the billing period**; do not let them switch plans (changing between the monthly and the yearly price is not offered). Save.
 4. Settings → Billing → Subscriptions and emails: after the retries of a failed payment, **cancel the subscription**. Without it a customer who can't pay keeps Plus.
-5. Developers → API keys: make a restricted or secret test key, and set it as staging's secret. Do it before the pull request is marked ready, or staging's deploy fails (it lists the secret as required):
+5. Settings → Payment methods: turn **Google Pay** and **Apple Pay** on. The purchase page promises both, and the payment page leaves out one that is off without an error (Google Pay was off in the sandbox, 2027-01-01).
+6. Developers → API keys: make a restricted or secret test key, and set it as staging's secret. Do it before the pull request is marked ready, or staging's deploy fails (it lists the secret as required):
 
 ```sh
 pnpm exec wrangler secret put STRIPE_SECRET_KEY --env staging
@@ -296,7 +297,7 @@ In the Stripe Dashboard, outside any sandbox:
 
 1. Activate the account with the business details. Set the public business details, which the payment page and the receipts show: the name, the website `https://kotivalo.app` and the support email `tuki@kotivalo.app`.
 2. Make the product, _Kotivalo Plus_. Its id (`prod_…`) goes in `env.production.vars.STRIPE_PRODUCT_ID` in the connecting pull request.
-3. The customer portal and the failed payments' retries: as in steps 3 and 4 of the test mode above.
+3. The customer portal, the failed payments' retries, and Google Pay and Apple Pay: as in steps 3–5 of the test mode above.
 4. Settings → Customer emails: send receipts for successful payments and for refunds. Look at a receipt in the sandbox first: what it says about the seller's address and value added tax is set in the invoice settings.
 5. Developers → Webhooks: add the endpoint `https://kotivalo.app/api/stripe/webhook` with the five events of "The webhook's events".
 6. Developers → API keys: make a **restricted** key with the permissions below.
