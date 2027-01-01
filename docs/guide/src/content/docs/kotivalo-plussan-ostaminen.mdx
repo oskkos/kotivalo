@@ -1,0 +1,109 @@
+---
+title: Kotivalo Plussan ostaminen
+description: Ostaminen, tilausvahvistus, tilauksen hallinta ja päättäminen sekä oston peruuttaminen.
+requirements:
+  - spec: plus-subscription
+    name: 'The purchase page'
+    hash: '62c3bbf60c38'
+  - spec: plus-subscription
+    name: 'Paying for Kotivalo Plus'
+    hash: 'aadbf0552e32'
+  - spec: plus-subscription
+    name: 'The page after buying'
+    hash: '69126c8ef64f'
+  - spec: plus-subscription
+    name: 'The order confirmation email'
+    hash: '507eefb33324'
+  - spec: plus-subscription
+    name: 'Managing the subscription'
+    hash: '8c2d2fddb5ff'
+  - spec: plus-subscription
+    name: 'Withdrawing from the purchase'
+    hash: '979f6de0b769'
+  - spec: plus-subscription
+    name: 'The subscription ends with the account'
+    hash: 'be914a36d41b'
+  - spec: plus-subscription
+    name: "The seller's details"
+    hash: 'af1b95c67b23'
+  - spec: plus-subscription
+    name: 'The terms of sale'
+    hash: '951549f22278'
+  - spec: data-export
+    name: 'The subscription in the data export'
+    hash: 'ab5ba83c5631'
+---
+
+import Ui from '../../components/Ui.astro'
+import Shot from '../../components/Shot.astro'
+import Plus from '../../components/Plus.astro'
+
+Kotivalo Plus on tilaus, jonka voi ostaa vuodeksi tai kuukaudeksi kerrallaan. Hinnat näkyvät ostosivulla.
+
+<Plus /> Mitä tilaukseen kuuluu ja mitkä asunnot se kattaa, kerrotaan sivulla,
+jolle tämä merkki vie.
+
+## Ostaminen
+
+1. Avaa tilisivu ja valitse tilauskortista <Ui key="plus_buy" />. Ostosivulle pääsee myös uuden asunnon sivulta painikkeella <Ui key="plus_learn_more" />, kun ilmaisversion raja on täynnä.
+2. Lue, mitä Kotivalo Plussaan kuuluu, ja valitse hinnaksi <Ui key="plus_interval_year" /> tai <Ui key="plus_interval_month" />.
+3. Lue käyttöehdot ja merkitse <Ui key="plus_purchase_accept" />. Linkki <Ui key="plus_purchase_sale_terms_link" /> avaa ehtojen kohdan, joka koskee ostamista.
+4. Valitse <Ui key="plus_buy" />. Maksupalvelun sivu aukeaa.
+5. Maksa kortilla, myös Apple Payn tai Google Payn kautta.
+
+<Shot id="plus-purchase" alt="Kotivalo Plussan ostosivun alku" />
+
+Kortin tiedot annat maksupalvelulle, eikä Kotivalo näe niitä. Jos palaat maksusivulta maksamatta, mitään ei osteta.
+
+Ostosivulla on myös myyjän nimi, Y-tunnus ja yhteystiedot.
+
+## Maksun jälkeen
+
+Maksun jälkeen aukeaa sivu <Ui key="plus_ready_title" />. Kohdassa <Ui key="plus_ready_todo_title" /> on se, mikä odottaa sinua, ja linkki paikkaan, jossa sen voi tehdä: tilinumero vuokralaskuja varten, jos vuokrasuhteelta puuttuu se, ja ilmoitukset tällä laitteella. Kohdassa <Ui key="plus_ready_works_title" /> on se, mikä toimii heti. <Ui key="plus_ready_done" /> avaa asuntolistan.
+
+<Shot
+  id="plus-ready"
+  alt="Sivu, joka aukeaa Kotivalo Plussan ostamisen jälkeen"
+/>
+
+Jos sivulla lukee <Ui key="plus_confirming_title" />, odota hetki ja valitse <Ui key="plus_confirming_check" />.
+
+## Tilausvahvistus
+
+Saat sähköpostiin tilausvahvistuksen tilisi kielellä. Siinä on hinta, seuraava uusiutumispäivä, peruuttamisen viimeinen päivä, myyjän tiedot, myyntiehdot, peruuttamisohje ja peruuttamislomake. Säilytä viesti. Kun tilaus uusiutuu, vahvistusta ei lähetetä uudelleen.
+
+## Tilauksen hallinta
+
+Tilisivun tilauskortti näyttää hinnan ja päivän, jona tilaus uusiutuu tai päättyy. <Ui key="plus_manage" /> avaa maksupalvelun sivun, jolla voit vaihtaa maksukortin, katsoa kuitit ja päättää tilauksen.
+
+Tilaus uusiutuu, kunnes päätät sen. Jos hinta muuttuu, siitä kerrotaan sähköpostilla vähintään kuukautta ennen.
+
+### Jos maksu ei onnistu
+
+Jos uusiutuvan tilauksen maksu ei onnistu, tilauskortti kertoo siitä. Valitse <Ui key="plus_manage" /> ja päivitä kortin tiedot. Maksua yritetään uudelleen, ja Plus on sen ajan käytössäsi. Jos maksu ei lopulta onnistu, tilaus päättyy.
+
+### Tilauksen päättäminen
+
+1. Valitse tilauskortista <Ui key="plus_end" />.
+2. Vahvista päättäminen maksupalvelun sivulla.
+
+Plus on käytössäsi maksetun kauden loppuun, eikä käyttämättömästä ajasta palauteta maksua. Kortti näyttää päivän, jona tilaus päättyy.
+
+<Plus /> Sama sivu kertoo, mitä asunnoille tapahtuu tilauksen päätyttyä, jos
+niitä on ilmaisversion rajaa enemmän.
+
+## Oston peruuttaminen
+
+Voit peruuttaa oston 14 päivän kuluessa syytä kertomatta ja saat koko maksun takaisin. Tilauksen uusiutuminen ei aloita uutta peruuttamisaikaa.
+
+1. Valitse tilauskortista <Ui key="plus_withdraw" />.
+2. Tarkista ostos ja nimesi. <Ui key="plus_withdraw_back" /> ei muuta mitään.
+3. Valitse <Ui key="plus_withdraw_confirm" />.
+
+Plus päättyy heti, maksu palautetaan kortille, jolla maksoit, ja saat vahvistuksen sähköpostiin. Jos palautus ei onnistu heti, peruutus on silti voimassa ja rahat palautetaan myöhemmin. Voit peruuttaa oston myös kirjoittamalla osoitteeseen tuki@kotivalo.app. Peruuttamisohje ja peruuttamislomake ovat [käyttöehdoissa](https://kotivalo.app/terms#peruuttaminen).
+
+## Tilin poistaminen
+
+Kun poistat tilisi, tilaus päättyy heti, eikä käyttämättömästä ajasta palauteta maksua. Jos voit vielä peruuttaa oston, tilin poistamisen sivulla on linkki siihen: peruuta osto ensin, niin saat maksun takaisin. Jos maksupalveluun ei saada yhteyttä, tiliä ei poisteta, ja voit yrittää myöhemmin uudelleen.
+
+Ladattavien tietojesi tilitiedostossa on tilauksen laskutusväli, hinta, alkamispäivä ja uusiutumis- tai päättymispäivä.

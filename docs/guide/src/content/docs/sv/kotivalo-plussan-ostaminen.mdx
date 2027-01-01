@@ -1,0 +1,106 @@
+---
+title: Köpa Kotivalo Plus
+description: Köpet, bekräftelsen, att hantera och avsluta prenumerationen och att ångra köpet.
+requirements:
+  - spec: plus-subscription
+    name: 'The purchase page'
+    hash: '62c3bbf60c38'
+  - spec: plus-subscription
+    name: 'Paying for Kotivalo Plus'
+    hash: 'aadbf0552e32'
+  - spec: plus-subscription
+    name: 'The page after buying'
+    hash: '69126c8ef64f'
+  - spec: plus-subscription
+    name: 'The order confirmation email'
+    hash: '507eefb33324'
+  - spec: plus-subscription
+    name: 'Managing the subscription'
+    hash: '8c2d2fddb5ff'
+  - spec: plus-subscription
+    name: 'Withdrawing from the purchase'
+    hash: '979f6de0b769'
+  - spec: plus-subscription
+    name: 'The subscription ends with the account'
+    hash: 'be914a36d41b'
+  - spec: plus-subscription
+    name: "The seller's details"
+    hash: 'af1b95c67b23'
+  - spec: plus-subscription
+    name: 'The terms of sale'
+    hash: '951549f22278'
+  - spec: data-export
+    name: 'The subscription in the data export'
+    hash: 'ab5ba83c5631'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+Kotivalo Plus är en prenumeration som du köper för ett år eller en månad i taget. Priserna finns på köpsidan.
+
+<Plus /> Vad som ingår i prenumerationen och vilka bostäder den täcker berättas
+på sidan som det här märket leder till.
+
+## Köpa
+
+1. Öppna kontosidan och välj <Ui key="plus_buy" /> på prenumerationskortet. Du kommer till köpsidan också från sidan för en ny bostad med knappen <Ui key="plus_learn_more" />, när gratisversionens gräns är nådd.
+2. Läs vad som ingår i Kotivalo Plus och välj priset <Ui key="plus_interval_year" /> eller <Ui key="plus_interval_month" />.
+3. Läs användarvillkoren och kryssa för <Ui key="plus_purchase_accept" />. Länken <Ui key="plus_purchase_sale_terms_link" /> öppnar den del av villkoren som gäller köpet.
+4. Välj <Ui key="plus_buy" />. Betaltjänstens sida öppnas.
+5. Betala med kort, också via Apple Pay eller Google Pay.
+
+<Shot id="plus-purchase" alt="Början av köpsidan för Kotivalo Plus" />
+
+Kortuppgifterna ger du till betaltjänsten, och Kotivalo ser dem inte. Om du går tillbaka från betalsidan utan att betala köps ingenting.
+
+På köpsidan finns också säljarens namn, FO-nummer och kontaktuppgifter.
+
+## Efter betalningen
+
+Efter betalningen öppnas sidan <Ui key="plus_ready_title" />. Under <Ui key="plus_ready_todo_title" /> står det som väntar på dig, med en länk till stället där du gör det: kontonumret för hyresfakturorna, om ett hyresförhållande saknar det, och aviseringar på den här enheten. Under <Ui key="plus_ready_works_title" /> står det som fungerar genast. <Ui key="plus_ready_done" /> öppnar bostadslistan.
+
+<Shot id="plus-ready" alt="Sidan som öppnas när du har köpt Kotivalo Plus" />
+
+Om det står <Ui key="plus_confirming_title" /> på sidan väntar du en stund och väljer <Ui key="plus_confirming_check" />.
+
+## Bekräftelsen på prenumerationen
+
+Du får en bekräftelse per e-post på ditt kontos språk. Den innehåller priset, nästa förnyelsedag, sista dagen att ångra köpet, säljarens uppgifter, försäljningsvillkoren, ångeranvisningen och ångerblanketten. Spara meddelandet. När prenumerationen förnyas skickas ingen ny bekräftelse.
+
+## Hantera prenumerationen
+
+Prenumerationskortet på kontosidan visar priset och dagen då prenumerationen förnyas eller upphör. <Ui key="plus_manage" /> öppnar betaltjänstens sida, där du kan byta betalkort, se kvittona och avsluta prenumerationen.
+
+Prenumerationen förnyas tills du avslutar den. Om priset ändras meddelas det per e-post minst en månad i förväg.
+
+### Om betalningen misslyckas
+
+Om betalningen misslyckas när prenumerationen förnyas står det på prenumerationskortet. Välj <Ui key="plus_manage" /> och uppdatera kortuppgifterna. Betalningen prövas på nytt, och under tiden har du kvar Plus. Om betalningen till slut inte lyckas upphör prenumerationen.
+
+### Avsluta prenumerationen
+
+1. Välj <Ui key="plus_end" /> på prenumerationskortet.
+2. Bekräfta på betaltjänstens sida.
+
+Du har kvar Plus till slutet av den betalda perioden, och oanvänd tid återbetalas inte. Kortet visar dagen då prenumerationen upphör.
+
+<Plus /> Samma sida berättar vad som händer med bostäderna när prenumerationen
+har upphört, om de är fler än gratisversionens gräns.
+
+## Ångra köpet
+
+Du kan ångra köpet inom 14 dagar utan att ange någon orsak och får då hela betalningen tillbaka. Ingen ny ångerfrist börjar när prenumerationen förnyas.
+
+1. Välj <Ui key="plus_withdraw" /> på prenumerationskortet.
+2. Kontrollera köpet och ditt namn. <Ui key="plus_withdraw_back" /> ändrar ingenting.
+3. Välj <Ui key="plus_withdraw_confirm" />.
+
+Plus upphör genast, betalningen återbetalas till kortet du betalade med och du får en bekräftelse per e-post. Om återbetalningen inte lyckas genast har du ändå ångrat köpet, och pengarna återbetalas senare. Du kan också ångra köpet genom att skriva till support@kotivalo.app. Ångeranvisningen och ångerblanketten finns i [användarvillkoren](https://kotivalo.app/terms?language=sv#peruuttaminen).
+
+## Radera kontot
+
+När du raderar ditt konto upphör prenumerationen genast, och oanvänd tid återbetalas inte. Om du ännu kan ångra köpet finns det en länk till det på sidan där du raderar kontot: ångra köpet först, så får du betalningen tillbaka. Om det inte går att nå betaltjänsten raderas kontot inte, och du kan försöka igen senare.
+
+Kontofilen bland uppgifterna som du kan ladda ner innehåller prenumerationens faktureringsintervall, pris, startdag och dagen då den förnyas eller upphör.

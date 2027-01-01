@@ -102,7 +102,7 @@
   {
     "spec": "plus",
     "name": "Holding Kotivalo Plus",
-    "reason": "Until payments land, an operator grants and removes Plus in the database; a user has nothing to do. What Plus gives is described on Kotivalo Plus ja ilmaisversio."
+    "reason": "How Plus is stored, also when an operator grants it by hand; buying it is described on Kotivalo Plussan ostaminen and what it gives on Kotivalo Plus ja ilmaisversio."
   },
   {
     "spec": "reminders",
@@ -241,63 +241,18 @@
   },
   {
     "spec": "plus-subscription",
-    "name": "The seller's details",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
     "name": "Where Kotivalo Plus is sold",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
-    "name": "The purchase page",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
-    "name": "Paying for Kotivalo Plus",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+    "reason": "The deployment's settings that decide whether Plus can be bought; a user sees only the result, a purchase page that opens or doesn't."
   },
   {
     "spec": "plus-subscription",
     "name": "Plus follows the paid subscription",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
-    "name": "The page after buying",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
-    "name": "The order confirmation email",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
-    "name": "Managing the subscription",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
-    "name": "Withdrawing from the purchase",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
-  },
-  {
-    "spec": "plus-subscription",
-    "name": "The subscription ends with the account",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
+    "reason": "What the server does with the payment provider's events; what a user sees of a payment that fails or a subscription that ends is described on Kotivalo Plussan ostaminen."
   },
   {
     "spec": "plus-subscription",
     "name": "The payment provider has the current email address",
     "reason": "What the server does at the payment provider; nothing of it shows in the app."
-  },
-  {
-    "spec": "data-export",
-    "name": "The subscription in the data export",
-    "reason": "Kotivalo Plus isn't on sale yet, so no user sees this; the change that opens selling writes the guide's page."
   },
   {
     "spec": "ai-services",

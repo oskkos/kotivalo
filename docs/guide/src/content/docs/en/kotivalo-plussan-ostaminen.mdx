@@ -1,0 +1,106 @@
+---
+title: Buying Kotivalo Plus
+description: Buying, the order confirmation, managing and ending the subscription, and withdrawing from the purchase.
+requirements:
+  - spec: plus-subscription
+    name: 'The purchase page'
+    hash: '62c3bbf60c38'
+  - spec: plus-subscription
+    name: 'Paying for Kotivalo Plus'
+    hash: 'aadbf0552e32'
+  - spec: plus-subscription
+    name: 'The page after buying'
+    hash: '69126c8ef64f'
+  - spec: plus-subscription
+    name: 'The order confirmation email'
+    hash: '507eefb33324'
+  - spec: plus-subscription
+    name: 'Managing the subscription'
+    hash: '8c2d2fddb5ff'
+  - spec: plus-subscription
+    name: 'Withdrawing from the purchase'
+    hash: '979f6de0b769'
+  - spec: plus-subscription
+    name: 'The subscription ends with the account'
+    hash: 'be914a36d41b'
+  - spec: plus-subscription
+    name: "The seller's details"
+    hash: 'af1b95c67b23'
+  - spec: plus-subscription
+    name: 'The terms of sale'
+    hash: '951549f22278'
+  - spec: data-export
+    name: 'The subscription in the data export'
+    hash: 'ab5ba83c5631'
+---
+
+import Ui from '../../../components/Ui.astro'
+import Shot from '../../../components/Shot.astro'
+import Plus from '../../../components/Plus.astro'
+
+Kotivalo Plus is a subscription you buy for a year or a month at a time. The prices are on the purchase page.
+
+<Plus /> What the subscription includes and which flats it covers is told on the
+page this mark links to.
+
+## Buying
+
+1. Open the account page and choose <Ui key="plus_buy" /> on the subscription card. You also get to the purchase page from the new flat page with <Ui key="plus_learn_more" />, when the free version's limit is reached.
+2. Read what Kotivalo Plus includes and choose the price <Ui key="plus_interval_year" /> or <Ui key="plus_interval_month" />.
+3. Read the terms of use and tick <Ui key="plus_purchase_accept" />. The link <Ui key="plus_purchase_sale_terms_link" /> opens the part of the terms about buying.
+4. Choose <Ui key="plus_buy" />. The payment service's page opens.
+5. Pay by card, also with Apple Pay or Google Pay.
+
+<Shot id="plus-purchase" alt="The top of the purchase page of Kotivalo Plus" />
+
+You give the card details to the payment service, and Kotivalo doesn't see them. If you go back from the payment page without paying, nothing is bought.
+
+The purchase page also has the seller's name, business ID and contact details.
+
+## After paying
+
+After you pay, the page <Ui key="plus_ready_title" /> opens. Under <Ui key="plus_ready_todo_title" /> is what waits for you, with a link to where you do it: the account number for rent invoices, if a tenancy has none, and notifications on this device. Under <Ui key="plus_ready_works_title" /> is what works at once. <Ui key="plus_ready_done" /> opens the flats list.
+
+<Shot id="plus-ready" alt="The page that opens after buying Kotivalo Plus" />
+
+If the page says <Ui key="plus_confirming_title" />, wait a moment and choose <Ui key="plus_confirming_check" />.
+
+## The order confirmation
+
+You get an order confirmation by email in your account's language. It has the price, the next renewal date, the last day to withdraw, the seller's details, the terms of sale, the withdrawal instructions and the withdrawal form. Keep the message. When the subscription renews, no new confirmation is sent.
+
+## Managing the subscription
+
+The subscription card on the account page shows the price and the day the subscription renews or ends. <Ui key="plus_manage" /> opens the payment service's page, where you can change the payment card, see the receipts and end the subscription.
+
+The subscription renews until you end it. If the price changes, you are told by email at least a month ahead.
+
+### If a payment fails
+
+If the payment fails when the subscription renews, the subscription card says so. Choose <Ui key="plus_manage" /> and update the card details. The payment is tried again, and you keep Plus meanwhile. If the payment doesn't go through in the end, the subscription ends.
+
+### Ending the subscription
+
+1. Choose <Ui key="plus_end" /> on the subscription card.
+2. Confirm on the payment service's page.
+
+You keep Plus until the end of the paid period, and unused time isn't refunded. The card shows the day the subscription ends.
+
+<Plus /> The same page tells what happens to the flats once the subscription has
+ended, if you have more of them than the free version's limit.
+
+## Withdrawing from the purchase
+
+You can withdraw from the purchase within 14 days without giving a reason and get the whole payment back. A renewal doesn't start a new withdrawal period.
+
+1. Choose <Ui key="plus_withdraw" /> on the subscription card.
+2. Check the purchase and your name. <Ui key="plus_withdraw_back" /> changes nothing.
+3. Choose <Ui key="plus_withdraw_confirm" />.
+
+Plus ends at once, the payment is refunded to the card you paid with, and you get a confirmation by email. If the refund doesn't go through at once, the withdrawal is still valid and the money is refunded later. You can also withdraw by writing to support@kotivalo.app. The withdrawal instructions and the withdrawal form are in the [terms of use](https://kotivalo.app/terms?language=en#peruuttaminen).
+
+## Deleting the account
+
+When you delete your account, the subscription ends at once, and unused time isn't refunded. If you can still withdraw from the purchase, the page for deleting the account has a link to it: withdraw first, and you get the payment back. If the payment service can't be reached, the account isn't deleted, and you can try again later.
+
+The account file in the data you can download has the subscription's billing interval, price, start date and the date it renews or ends.

@@ -616,6 +616,10 @@ Storage SHALL depend on the plan.
     expect(
       plusLinksIn('[a](/sv/kotivalo-plus/) [b](/en/kotivalo-plus/)'),
     ).toEqual(['/sv/kotivalo-plus/', '/en/kotivalo-plus/'])
+    // A page whose name only starts the same is another page.
+    expect(
+      plusLinksIn('[a](/kotivalo-plussan-ostaminen/) [b](/kotivalo-plus#x)'),
+    ).toEqual(['/kotivalo-plus#x'])
     expect(plusLinksIn('[x](/muistutukset/)')).toEqual([])
   })
 
