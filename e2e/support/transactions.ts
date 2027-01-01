@@ -39,7 +39,11 @@ export async function fillEntry(page: Page, entry: EntryInput) {
       .click()
   }
   await page.getByRole('textbox', { name: 'Amount' }).fill(entry.amount)
-  await page.getByRole('textbox', { name: 'Date' }).fill(entry.date)
+  // Emptied first: typing today's date, the field's default, is no change, and
+  // a receipt's reading would then replace it.
+  const date = page.getByRole('textbox', { name: 'Date' })
+  await date.fill('')
+  await date.fill(entry.date)
   if (entry.note !== undefined) {
     await page.getByRole('textbox', { name: 'Description' }).fill(entry.note)
   }
