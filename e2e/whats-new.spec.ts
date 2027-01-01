@@ -156,6 +156,22 @@ test.describe('The dot for what is new', () => {
     await checkAccessibility(page, testInfo, 'flats with the dot')
   })
 
+  test('the dot leaves the bottom bar at the bottom of the window', async ({
+    page,
+  }) => {
+    await signInUnseen(page, 'palkki')
+    await expect(accountWithDot(page)).toBeVisible()
+
+    // Nothing may reach below the bar: it would scroll away from the bottom.
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight)
+    })
+    const gap = await bottomNav(page).evaluate(
+      (bar) => window.innerHeight - bar.getBoundingClientRect().bottom,
+    )
+    expect(Math.abs(gap)).toBeLessThan(1)
+  })
+
   test('No dot in the demo', async ({ page, browser }) => {
     const people = await demoPeople(browser)
     await setNewsSeen(page.request, `annika.demo${people.tag}@example.com`)
