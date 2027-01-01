@@ -31,7 +31,7 @@ In a window narrower than 900 px, the flats list `/`, the statistics page `/stat
 - **THEN** the page has no bottom navigation bar, and the side navigation is shown
 
 ### Requirement: The side navigation on wide screens
-In a window 900 px or wider, every signed-in page except the welcome page SHALL show a navigation column at the left edge, from top to bottom: the logo (opening `/`), New entry (an icon button labelled for screen readers, opening `/transactions/new`), Flats (`/`), Statistics (`/statistics`), Taxes (`/year-summary`) and Account (`/account`), the sections in the bottom bar's order. It SHALL be shown on forms and a flat's subpages too, which keep their close or back button, except a flat's pages with the menu of "A flat's pages in a menu on wide screens" beside them, which have no back button. The current section SHALL be marked as current (`aria-current="page"`): New entry on `/transactions/new`, Taxes on `/year-summary` and a flat's form 7H page, Statistics on `/statistics`, Account on `/account`, and Flats on every other page.
+In a window 900 px or wider, every signed-in page except the welcome page SHALL show a navigation column at the left edge, from top to bottom: the logo (opening `/`), New entry (an icon button labelled for screen readers, opening `/transactions/new`), Flats (`/`), Statistics (`/statistics`), Taxes (`/year-summary`) and Account (`/account`), the sections in the bottom bar's order. It SHALL be shown on forms and a flat's subpages too, which keep their close or back button, except a flat's pages with the menu of "A flat's pages in a menu on wide screens" beside them, which have no back button. The current section SHALL be marked as current (`aria-current="page"`): New entry on `/transactions/new`, Taxes on `/year-summary` and a flat's form 7H page, Statistics on `/statistics`, Account on `/account` and `/account/whats-new`, and Flats on every other page.
 
 #### Scenario: The side navigation on the flats list
 - **WHEN** a signed-in user opens `/` in a window of 1280 × 800 px and selects Account in the side navigation
@@ -64,6 +64,10 @@ In a window 900 px or wider, every signed-in page except the welcome page SHALL 
 #### Scenario: The welcome page has no side navigation
 - **WHEN** a newly signed-in user without a display name lands on the welcome page in a window of 1280 × 800 px
 - **THEN** the page has no side navigation
+
+#### Scenario: What is new is under Account
+- **WHEN** a signed-in user opens `/account/whats-new` in a window of 1280 × 800 px
+- **THEN** the side navigation is shown with Account marked as current, and the page keeps its back button
 
 ### Requirement: A flat's pages in a menu on wide screens
 In a window 1200 px or wider, a flat's pages SHALL show beside them, between the side navigation and the page, a menu *Asunnon sivut* with a link to the flats list, *Kaikki asunnot*, and links to the flat's pages in this order: *Asunnon tiedot*, *Vuokrasuhde*, *Vuokranmaksut*, *Kirjaukset*, *Tulot ja kulut*, *Vastikkeet*, *Käyttömaksut*, *Dokumentit*, *Omistus ja jakaminen*. It SHALL be shown on those pages and on the pages opened from them that show something without being a form: another tenancy, a month's rent payments, an entry's and a document's details, the charges by month, the usage charges by month and the change history. The item of the page, or of the page it is opened from, SHALL be marked as current (`aria-current="page"`); on the change history none is. The menu SHALL be the same for everyone with access to the flat, and stay in the same place from page to page.

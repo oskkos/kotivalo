@@ -42,7 +42,7 @@
 
 ## 6. Review and archive
 
-- [ ] 6.1 Push, read CI (`gh pr checks`) and fix every failure in one go
-- [ ] 6.2 Run the `pr-review` skill and handle its findings
-- [ ] 6.3 Read `pnpm check:traceability`'s pending lines for this change: none left
-- [ ] 6.4 `openspec archive add-whats-new` as the PR's last commit, `docs(openspec): archive add-whats-new`; `pnpm news:check` passes on the archived change
+- [x] 6.1 Push, read CI (`gh pr checks`) and fix every failure in one go
+- [x] 6.2 Run the `pr-review` skill and handle its findings
+- [x] 6.3 Read `pnpm check:traceability`'s pending lines for this change: none left
+- [x] 6.4 `openspec archive add-whats-new` as the PR's last commit, `docs(openspec): archive add-whats-new`; `pnpm news:check` passes on the archived change

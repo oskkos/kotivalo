@@ -2,9 +2,7 @@
 
 ## Purpose
 Kotivalo Plus and the free tier: holding Plus, which covers every flat its holder owns; without Plus, recording on one counted flat (the free tier's flat limit) while the other counted flats are read-only, choosing the active flat, what a read-only flat allows and how read-only and covered flats are shown, the storage quota by plan, and the Kotivalo Plus card on the account page. Plus is granted by hand until payments land (#185); email reminders, which come with Plus, are in reminders.
-
 ## Requirements
-
 ### Requirement: Holding Kotivalo Plus
 A user SHALL either have Kotivalo Plus or be on the free tier (*Ilmaisversio*). Plus SHALL come from a paid subscription ("Plus follows the paid subscription") or from an operator, who grants and removes it by hand, one row per user in the database (README, "Granting Plus by hand"). Plus SHALL take effect on the user's next request, without signing in again. Deleting the account ("Deleting one's account") SHALL end the user's Plus.
 
@@ -325,6 +323,7 @@ The mark SHALL be shown:
 - on the Tenancy page's card saying that the reference number and the rent invoice come with Kotivalo Plus ("Rent invoices come with Kotivalo Plus")
 - on the receipt card of a new expense on a flat no Plus covers, on the line saying that Kotivalo Plus fills in the amount, the date and the category from the receipt ("Receipt reading comes with Kotivalo Plus")
 - on the tax help page of a user without Plus, on the line saying that asking one's own questions comes with Kotivalo Plus ("Tax questions come with Kotivalo Plus")
+- on the page of what is new, beside each entry of a feature that comes with Kotivalo Plus ("The page of what is new"), where the mark stands alone
 
 #### Scenario: The Plus card marks Plus
 - **WHEN** Annika has Plus and opens `/account`
@@ -385,6 +384,10 @@ The mark SHALL be shown:
 #### Scenario: The tax help's Plus line is marked
 - **WHEN** Pekka, without Plus, opens `/year-summary/ask`
 - **THEN** the line saying that asking one's own questions comes with Kotivalo Plus starts with the Plus mark
+
+#### Scenario: A Plus feature's entry is marked
+- **WHEN** Pekka, without Plus, opens `/account/whats-new`, and an entry's feature comes with Kotivalo Plus
+- **THEN** the entry shows the Plus mark with the accessible name *Kotivalo Plus*
 
 ### Requirement: Recording on a flat shared with a member
 A member with recording rights ("Granting recording rights to a member") SHALL be able to record on the flat when at least one of its owners can record on it: Plus covers the flat ("Flats covered by Plus"), or an owner without Plus has it active ("Flats over the free tier's limit"). When no owner can record on it, the flat SHALL be read-only for the member too, and their recording SHALL be refused with the reason `flat_read_only` ("What a read-only flat allows").
@@ -453,3 +456,4 @@ The user's data export SHALL have the date the grant ends.
 #### Scenario: The data export has the end of the grant
 - **WHEN** Annika's grant ends at `2027-02-10T12:00:00Z` and she exports her data
 - **THEN** the account's file says that she has Plus and that it ends on `2027-02-10`
+
