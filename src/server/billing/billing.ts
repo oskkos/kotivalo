@@ -3,7 +3,7 @@
 // `server/push/`. Features call the request context's `billing`; Stripe's
 // adapter and the fake are in src/server/platform/ (openspec:
 // plus-subscription, design decision 2). The context's `billing` is
-// `undefined` when nothing is sold (`PAYMENTS` is `off`).
+// `undefined` when there is no provider (`PAYMENTS` is `off`).
 import type { PlusInterval } from '#/lib/plus-price'
 
 /**

@@ -8,7 +8,7 @@ import { givesPlus } from './state'
 
 export interface AccountBillingDeps {
   userId: string
-  /** Undefined when nothing is sold. */
+  /** Undefined when there is no payment provider. */
   billing: Billing | undefined
   subscriptions: BillingRepository
   log: Logger

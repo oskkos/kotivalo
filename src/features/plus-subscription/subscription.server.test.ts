@@ -725,6 +725,16 @@ describe('A refund that fails later', () => {
     expect(await plans.hasPlus('annika')).toBe(false)
   })
 
+  test('A refund is cancelled after it was accepted', async () => {
+    const refundId = await refunded()
+    fakeProvider.failRefund(refundId, 'canceled')
+
+    expect(await deliverRefund(refundId)).toBe(200)
+
+    expect((await row())?.refundedAt).toBeNull()
+    expect(alerts()).toMatchObject([{ event: 'plus.refund_failed', refundId }])
+  })
+
   test('A refund that goes through changes nothing', async () => {
     const refundId = await refunded()
 

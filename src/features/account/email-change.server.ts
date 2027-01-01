@@ -42,7 +42,7 @@ export interface EmailChangeDeps {
   db: Db
   users: UserRepository
   pushSubscriptions: PushSubscriptionRepository
-  /** Undefined when nothing is sold. */
+  /** Undefined when there is no payment provider. */
   billing: Billing | undefined
   subscriptions: BillingRepository
   /** Work that may finish after the response. */
