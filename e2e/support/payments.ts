@@ -14,6 +14,9 @@ export async function openPayment(
   await page.goto('/plus')
   await waitForHydration(page)
   await page.getByRole('radio', { name: interval }).check()
+  await page
+    .getByRole('checkbox', { name: 'I have read and accept the terms of use' })
+    .check()
   await page.getByRole('button', { name: 'Get Kotivalo Plus' }).click()
   await expect(
     page.getByRole('heading', { name: 'Fake payment page' }),

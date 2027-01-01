@@ -8,6 +8,8 @@ import { PLUS_STORAGE_BYTES } from './free-tier'
 
 /** Errors shown under the field they belong to. */
 export type FieldReason =
+  /** Buying without ticking the box for the terms of use. */
+  | 'terms_not_accepted'
   | 'iban_invalid'
   | 'account_holder_required'
   | 'rent_invoice_period_reversed'
@@ -222,6 +224,7 @@ export interface ReasonText {
 // Static keys: Paraglide's no-dynamic-message-access rule holds, and
 // messages.test.ts checks every key exists in every language.
 const texts: Record<Reason, () => ReasonText> = {
+  terms_not_accepted: () => ({ text: m.reason_terms_not_accepted() }),
   iban_invalid: () => ({ text: m.reason_iban_invalid() }),
   account_holder_required: () => ({ text: m.reason_account_holder_required() }),
   rent_invoice_period_reversed: () => ({

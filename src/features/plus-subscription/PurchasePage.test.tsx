@@ -1,0 +1,59 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
+import { startPlusPurchase } from './functions'
+import { PurchasePage } from './PurchasePage'
+
+// The tests' language is English.
+vi.mock('#/lib/client-log', () => ({ clientLog: { error: vi.fn() } }))
+vi.mock('./functions', () => ({ startPlusPurchase: vi.fn() }))
+vi.mock('./SubscriptionHeader', () => ({ SubscriptionHeader: () => null }))
+
+describe("The seller's details", () => {
+  test("The seller's address and phone number are shown", () => {
+    render(
+      <PurchasePage
+        onBack={vi.fn()}
+        seller={{
+          name: 'Oskari Kosonen',
+          businessId: '3675431-4',
+          address: 'Esimerkkikatu 1, 00100 Helsinki',
+          phone: '+358 40 000 0000',
+        }}
+      />,
+    )
+
+    const seller = screen.getByRole('region', { name: 'Seller' })
+    for (const part of [
+      'Oskari Kosonen, business ID 3675431-4',
+      'Address: Esimerkkikatu 1, 00100 Helsinki',
+      'Phone: +358 40 000 0000',
+      'Email: support@kotivalo.app',
+    ]) {
+      expect(seller).toHaveTextContent(part)
+    }
+  })
+})
+
+describe('The purchase page', () => {
+  test('the reason is tied to the checkbox for a screen reader', async () => {
+    const user = userEvent.setup()
+    render(<PurchasePage onBack={vi.fn()} />)
+    const checkbox = screen.getByRole('checkbox', {
+      name: 'I have read and accept the terms of use',
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Get Kotivalo Plus' }))
+
+    expect(startPlusPurchase).not.toHaveBeenCalled()
+    expect(checkbox).toHaveAttribute('aria-invalid', 'true')
+    expect(checkbox).toHaveAccessibleDescription(
+      'Accept the terms of use before you subscribe.',
+    )
+
+    await user.click(checkbox)
+
+    expect(checkbox).toHaveAttribute('aria-invalid', 'false')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+})

@@ -311,6 +311,12 @@ export function createStripeBilling(options: {
         mode: 'subscription',
         customer: request.customerId,
         locale: request.locale,
+        // Cards only, whatever the account has turned on: Apple Pay and
+        // Google Pay come with them, and Stripe's own wallet Link stays out.
+        // The purchase page says so, and the order button is judged for the
+        // card page alone.
+        'allowed_payment_method_types[0]': 'card',
+        'wallet_options[link][display]': 'never',
         success_url: request.successUrl,
         cancel_url: request.cancelUrl,
         // Stripe refuses `submit_type: 'pay'` for a subscription, so the text
