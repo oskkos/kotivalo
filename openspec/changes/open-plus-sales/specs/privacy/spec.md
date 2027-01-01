@@ -19,7 +19,7 @@ The notice SHALL state:
   - backups 30 days, including data deleted in the app
 - the recipients:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
-  - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, and reminders with the flat's address, the tenant's name, amounts and dates, stored in the United States for 30 days
+  - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, reminders with the flat's address, the tenant's name, amounts and dates, the order confirmation of Kotivalo Plus with the price, the interval and dates, and the confirmation of a withdrawal with the name given on the notice, the notice's time, the purchase date and the price, stored in the United States for 30 days
   - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder or change notification encrypted so that it can't read it; a reminder notification shows the reminder's kind and the flat's address, and a change notification the display name of the person who changed the flat's data, the kind of change and the flat's address, on the devices of the others with access to the flat, also on their lock screens
   - Mistral AI (France), for reading a receipt, an invoice or a charge invoice on Kotivalo Plus: the file's image or PDF, which may show names, addresses and the last digits of a payment card, processed in data centres in the EU or the EEA, not kept after the reading and not used to train models. The file is sent when it is chosen, also when the entry or the document is never saved. Also for answering a tax question on Kotivalo Plus: the question as the user wrote it, on the same terms; Kotivalo stores neither the question nor the answer
   - Stripe, for the payments, subscriptions, receipts and refunds of Kotivalo Plus: the user's email address, language and random user id, sent when the user goes to pay, and the card's details, which the user gives on Stripe's own page and Kotivalo doesn't see. Stripe acts for Kotivalo, and as a controller of its own when it prevents fraud, meets its legal duties and passes the payment to the banks
@@ -93,7 +93,7 @@ The notice SHALL state:
 
 #### Scenario: The privacy notice names the purchases and Stripe
 - **WHEN** a visitor with Finnish as the language opens `/privacy`
-- **THEN** the collected data includes the purchase of Kotivalo Plus, the recipients include Stripe with the email address and the card's details given on its own page, and the vouchers are kept six years, also after the account is deleted
+- **THEN** the collected data includes the purchase of Kotivalo Plus, the recipients include Stripe with the email address and the card's details given on its own page, Resend's emails include the order confirmation and the confirmation of a withdrawal with what they show, and the vouchers are kept six years, also after the account is deleted
 
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.

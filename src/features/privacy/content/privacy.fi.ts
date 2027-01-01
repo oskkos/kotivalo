@@ -81,7 +81,7 @@ export const privacyFi: LegalDocument = {
         ),
         p(
           strong('Sähköpostit.'),
-          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, sähköpostiosoitteen vaihdon koodit, ilmoituksen vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), asunnon jakokutsut ja Kotivalo Plussan muistutukset. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
+          ' Kotivalo lähettää kirjautumiskoodit, tilin poiston vahvistuskoodit, sähköpostiosoitteen vaihdon koodit, ilmoituksen vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), asunnon jakokutsut, Kotivalo Plussan muistutukset sekä vahvistukset Kotivalo Plussan tilauksesta ja oston peruuttamisesta. Kutsussa näkyy kutsujan nimi ja sähköpostiosoite. Kutsun saajan sähköpostiosoitteen saamme kutsujalta. Muistutuksessa näkyy asunnon osoite, vuokralaisen nimi, summia ja päivämääriä: myöhässä oleva vuokra, päättyvä vuokrasuhde, palauttamaton vakuus tai verokauden alku. Tilausvahvistuksessa näkyy hinta, laskutusväli ja tilauksen päivämääriä, ja peruuttamisen vahvistuksessa ilmoituksessa antamasi nimi, ilmoituksen aika, ostopäivä ja hinta. Peruste: sopimus; kutsun vastaanottajan osalta kutsujan oikeutettu etu jakaa asunto.',
         ),
         p(
           strong('Lokit.'),
@@ -157,7 +157,7 @@ export const privacyFi: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': sähköpostien lähetys: kirjautumis-, poisto- ja osoitteenvaihtokoodit, ilmoitus vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), jakokutsut ja muistutukset, joissa on asunnon osoite, vuokralaisen nimi, summia ja päivämääriä. Vastaanottajan osoite ja viestin sisältö tallentuvat Yhdysvaltoihin.',
+            ': sähköpostien lähetys: kirjautumis-, poisto- ja osoitteenvaihtokoodit, ilmoitus vanhaan osoitteeseen sähköpostiosoitteen vaihdosta (siinä näkyy uusi osoite), jakokutsut, muistutukset, joissa on asunnon osoite, vuokralaisen nimi, summia ja päivämääriä, Kotivalo Plussan tilausvahvistus, jossa on hinta, laskutusväli ja päivämääriä, sekä vahvistus oston peruuttamisesta, jossa on ilmoituksessa antamasi nimi, ilmoituksen aika, ostopäivä ja hinta. Vastaanottajan osoite ja viestin sisältö tallentuvat Yhdysvaltoihin.',
           ],
           [
             strong('Mistral AI SAS'),

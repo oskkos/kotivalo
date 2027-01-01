@@ -81,7 +81,7 @@ export const privacySv: LegalDocument = {
         ),
         p(
           strong('E-post.'),
-          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, koder för byte av e-postadress, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar att dela en bostad och påminnelser inom Kotivalo Plus. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
+          ' Kotivalo skickar inloggningskoder, bekräftelsekoder för radering av konto, koder för byte av e-postadress, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar att dela en bostad, påminnelser inom Kotivalo Plus samt bekräftelser på prenumerationen på Kotivalo Plus och på att du har ångrat köpet. I inbjudan syns avsändarens namn och e-postadress. Mottagarens e-postadress får vi av avsändaren. En påminnelse visar bostadens adress, hyresgästens namn, belopp och datum: sen hyra, ett hyresförhållande som tar slut, en hyresgaranti som inte är återbetald eller skattesäsongens början. Bekräftelsen på prenumerationen visar priset, faktureringsintervallet och prenumerationens datum, och bekräftelsen på att du har ångrat köpet visar namnet du gav i meddelandet, tidpunkten för meddelandet, köpdatumet och priset. Grund: avtal; för mottagaren av en inbjudan avsändarens berättigade intresse av att dela bostaden.',
         ),
         p(
           strong('Loggar.'),
@@ -159,7 +159,7 @@ export const privacySv: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': utskick av e-post: inloggnings-, raderings- och e-postbytskoder, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar och påminnelser med bostadens adress, hyresgästens namn, belopp och datum. Mottagarens adress och meddelandets innehåll lagras i USA.',
+            ': utskick av e-post: inloggnings-, raderings- och e-postbytskoder, ett meddelande till den gamla adressen om att e-postadressen har bytts (där den nya adressen syns), inbjudningar, påminnelser med bostadens adress, hyresgästens namn, belopp och datum, bekräftelsen på prenumerationen på Kotivalo Plus med pris, faktureringsintervall och datum samt bekräftelsen på att du har ångrat köpet med namnet du gav i meddelandet, tidpunkten för meddelandet, köpdatumet och priset. Mottagarens adress och meddelandets innehåll lagras i USA.',
           ],
           [
             strong('Mistral AI SAS'),

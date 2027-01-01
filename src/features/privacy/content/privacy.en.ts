@@ -81,7 +81,7 @@ export const privacyEn: LegalDocument = {
         ),
         p(
           strong('Emails.'),
-          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, codes for changing the email address, a notice to the old address that the email address was changed (which shows the new address), invitations to share a flat and the reminders of Kotivalo Plus. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
+          ' Kotivalo sends sign-in codes, codes that confirm deleting an account, codes for changing the email address, a notice to the old address that the email address was changed (which shows the new address), invitations to share a flat, the reminders of Kotivalo Plus, and confirmations of your Kotivalo Plus subscription and of withdrawing from the purchase. An invitation shows the sender’s name and email address. We get the recipient’s email address from the sender. A reminder shows the flat’s address, the tenant’s name, amounts and dates: late rent, a tenancy about to end, a deposit not returned or the start of the tax season. The confirmation of the subscription shows the price, the billing interval and the subscription’s dates, and the confirmation of a withdrawal shows the name you gave on the notice, the time of the notice, the purchase date and the price. Basis: contract; for the recipient of an invitation, the sender’s legitimate interest in sharing the flat.',
         ),
         p(
           strong('Logs.'),
@@ -157,7 +157,7 @@ export const privacyEn: LegalDocument = {
           ],
           [
             strong('Resend, Inc.'),
-            ': sending email: sign-in, deletion and email change codes, a notice to the old address that the email address was changed (which shows the new address), invitations, and reminders with the flat’s address, the tenant’s name, amounts and dates. The recipient’s address and the content of the message are stored in the United States.',
+            ': sending email: sign-in, deletion and email change codes, a notice to the old address that the email address was changed (which shows the new address), invitations, reminders with the flat’s address, the tenant’s name, amounts and dates, the confirmation of a Kotivalo Plus subscription with the price, the billing interval and dates, and the confirmation of withdrawing from the purchase with the name you gave on the notice, the time of the notice, the purchase date and the price. The recipient’s address and the content of the message are stored in the United States.',
           ],
           [
             strong('Mistral AI SAS'),
