@@ -51,6 +51,15 @@ export const getOwnSubscription = createServerFn({ method: 'GET' }).handler(
   async () => getSubscription(await subscriptionDeps()),
 )
 
+/**
+ * Whether Plus can be bought here, for the front page's price: needs no
+ * session and tells nothing about a user.
+ */
+export const isPlusForSale = createServerFn({ method: 'GET' }).handler(() => {
+  const { billing, plusForSale } = getRequestContext()
+  return billing !== undefined && plusForSale
+})
+
 /** Starts a purchase: the address of the payment page, or why not. */
 export const startPlusPurchase = createServerFn({ method: 'POST' })
   .validator(startPurchaseInput)

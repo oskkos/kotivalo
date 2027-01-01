@@ -1,5 +1,5 @@
 // The front page at `/` for a visitor who isn't signed in (spec: "The public
-// front page"). Needs nothing but messages: no session, no server function.
+// front page"). Needs no session; the route says whether Plus is for sale.
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import Link from '@mui/material/Link'
@@ -9,9 +9,11 @@ import { Link as RouterLink } from '@tanstack/react-router'
 import { LanguageMenu } from '#/components/LanguageMenu'
 import { Logo } from '#/components/Logo'
 import { Page } from '#/components/Page'
+import { plusPriceText } from '#/features/plus-subscription/price-text'
 import { LegalLinks } from '#/features/privacy/LegalLinks'
 import { guideUrl, plusGuideUrl } from '#/lib/guide'
 import { demoUrl } from '#/lib/demo'
+import { plusPrice } from '#/lib/plus-price'
 import { m } from '#/paraglide/messages.js'
 import { getLocale } from '#/paraglide/runtime.js'
 import { roles } from '#/theme/roles'
@@ -25,7 +27,7 @@ function Section({ title, children }: { title: string; children: string }) {
   )
 }
 
-export function FrontPage() {
+export function FrontPage({ plusForSale }: { plusForSale: boolean }) {
   const locale = getLocale()
   const does = [
     m.front_page_does_flats(),
@@ -169,6 +171,14 @@ export function FrontPage() {
           <Typography variant="h2">{m.front_page_plans_title()}</Typography>
           <Typography>{m.front_page_plans_free()}</Typography>
           <Typography>{m.front_page_plans_plus()}</Typography>
+          {plusForSale ? (
+            <Typography>
+              {m.front_page_plans_price({
+                year: plusPriceText(plusPrice('year'), 'year', locale),
+                month: plusPriceText(plusPrice('month'), 'month', locale),
+              })}
+            </Typography>
+          ) : null}
           <Link href={plusGuideUrl(locale)} sx={{ fontWeight: 800 }}>
             {m.front_page_plans_link()}
           </Link>

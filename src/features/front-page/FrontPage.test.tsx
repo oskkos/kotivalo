@@ -20,7 +20,7 @@ afterEach(() => {
 describe('The public front page', () => {
   test('The sections and links in Finnish', () => {
     overwriteGetLocale(() => 'fi')
-    render(<FrontPage />)
+    render(<FrontPage plusForSale={false} />)
 
     expect(
       screen.getByRole('heading', {
@@ -61,7 +61,7 @@ describe('The public front page', () => {
 
   test('The guide links in Swedish', () => {
     overwriteGetLocale(() => 'sv')
-    render(<FrontPage />)
+    render(<FrontPage plusForSale={false} />)
 
     expect(
       screen.getByRole('link', { name: 'Läs bruksanvisningen' }),
@@ -73,7 +73,7 @@ describe('The public front page', () => {
 
   test("The screenshots' alternative texts", () => {
     overwriteGetLocale(() => 'en')
-    render(<FrontPage />)
+    render(<FrontPage plusForSale={false} />)
 
     const images = screen.getAllByRole('img')
     expect(images.map((image) => image.getAttribute('src'))).toEqual([
@@ -87,5 +87,18 @@ describe('The public front page', () => {
     expect(
       screen.getByRole('img', { name: /The flats list with the flats/ }),
     ).toBeInTheDocument()
+  })
+
+  test.each([
+    ['fi', 'Kotivalo Plus maksaa 49,00 € vuodessa tai 4,90 € kuukaudessa.'],
+    ['sv', 'Kotivalo Plus kostar 49,00 € per år eller 4,90 € per månad.'],
+    ['en', 'Kotivalo Plus costs €49.00 a year or €4.90 a month.'],
+  ] as const)('the price in %s only while Plus is for sale', (locale, text) => {
+    overwriteGetLocale(() => locale)
+    const { rerender } = render(<FrontPage plusForSale />)
+    expect(screen.getByText(text)).toBeInTheDocument()
+
+    rerender(<FrontPage plusForSale={false} />)
+    expect(screen.queryByText(text)).toBeNull()
   })
 })

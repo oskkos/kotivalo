@@ -16,6 +16,7 @@ import type { CardOwner } from '#/features/properties/ownership-line'
 import { ChooseActiveFlatCard } from '#/features/plus/ChooseActiveFlatCard'
 import { getPlanStanding } from '#/features/plus/functions'
 import { PlanChip } from '#/features/plus/PlanChip'
+import { isPlusForSale } from '#/features/plus-subscription/functions'
 import { InstallCard } from '#/features/install/InstallCard'
 import { PropertyList } from '#/features/properties/PropertyList'
 import { CardRentChip } from '#/features/rent-payments/CardRentChip'
@@ -60,7 +61,10 @@ export const Route = createFileRoute('/')({
     }
     return signedInContext(user, location)
   },
-  loader: ({ context }) => (context.user ? loadFlatsList() : null),
+  loader: async ({ context }) =>
+    context.user
+      ? { flats: await loadFlatsList(), plusForSale: false }
+      : { flats: null, plusForSale: await isPlusForSale() },
   head: ({ match }) =>
     match.context.user
       ? { meta: [{ title: m.properties_page_title() }] }
@@ -92,14 +96,14 @@ function frontPageHead() {
 }
 
 function HomeRoute() {
-  const data = Route.useLoaderData()
+  const { flats, plusForSale } = Route.useLoaderData()
   const { user } = Route.useRouteContext()
-  if (!data || !user) {
-    return <FrontPage />
+  if (!flats || !user) {
+    return <FrontPage plusForSale={plusForSale} />
   }
   return (
     <SignedInFrame colorScheme={user.colorScheme} hasNews={user.hasNews}>
-      <FlatsList data={data} />
+      <FlatsList data={flats} />
     </SignedInFrame>
   )
 }
