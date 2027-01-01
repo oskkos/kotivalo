@@ -39,6 +39,8 @@ export interface SubscriptionDeps extends Omit<SyncDeps, 'billing'> {
   locale: Locale
   /** Undefined when nothing is sold. */
   billing: Billing | undefined
+  /** Whether a new purchase can be started (the context's `plusForSale`). */
+  plusForSale: boolean
   plans: Pick<PlanRepository, 'hasPlus'>
   consumeLimit: (key: string, rule: LimitRule) => Promise<{ allowed: boolean }>
 }
@@ -218,7 +220,7 @@ export async function startPurchase(
     return { ok: false, reason }
   }
   const { billing, userId, locale } = deps
-  if (!billing) {
+  if (!billing || !deps.plusForSale) {
     return refuse('plus_not_for_sale')
   }
   if (await deps.plans.hasPlus(userId)) {
@@ -347,7 +349,7 @@ export interface SubscriptionView {
 }
 
 export interface SubscriptionState {
-  /** Whether Plus is sold here at all. */
+  /** Whether a new purchase can be started. */
   forSale: boolean
   hasPlus: boolean
   /** The subscription that gives Plus; null for the rest. */
@@ -359,7 +361,7 @@ export interface SubscriptionState {
 export async function getSubscription(
   deps: Pick<
     SubscriptionDeps,
-    'userId' | 'billing' | 'subscriptions' | 'plans' | 'now'
+    'userId' | 'billing' | 'plusForSale' | 'subscriptions' | 'plans' | 'now'
   >,
 ): Promise<SubscriptionState> {
   const [hasPlus, row] = await Promise.all([
@@ -367,7 +369,7 @@ export async function getSubscription(
     deps.billing ? deps.subscriptions.findByUser(deps.userId) : undefined,
   ])
   return {
-    forSale: deps.billing !== undefined,
+    forSale: deps.billing !== undefined && deps.plusForSale,
     hasPlus,
     subscription: row ? subscriptionView(row, deps.now()) : null,
     confirming: !hasPlus && row?.status === 'incomplete',

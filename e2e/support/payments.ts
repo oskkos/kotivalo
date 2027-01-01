@@ -87,3 +87,11 @@ export async function endSubscription(page: Page): Promise<void> {
 export async function closeSelling(page: Page): Promise<void> {
   await page.setExtraHTTPHeaders({ 'x-test-payments': 'off' })
 }
+
+/**
+ * Closes new purchases for every request of the page, as `PLUS_SALES` does:
+ * subscribers still manage and withdraw. Replaces `closeSelling`'s header.
+ */
+export async function closeNewPurchases(page: Page): Promise<void> {
+  await page.setExtraHTTPHeaders({ 'x-test-sales': 'closed' })
+}

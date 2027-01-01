@@ -63,13 +63,17 @@
     "VAPID_PUBLIC_KEY": "BCOA_5jupoLPQVqXYWi0Bf8OAS0W8nrUFaftJ5eWhOACBO1MO0FNdeF1GBvOAJpFkQj5mTWDlda02QUoJwjlREc",
     "VAPID_PRIVATE_KEY": "Eo9OALAIdB7yUBv3avw8AsWw7zhvzPQPw87dF2Htb3E", // gitleaks:allow (public development key, see above)
     // Payments for Kotivalo Plus (platform/billing.server.ts; openspec:
-    // plus-subscription): "off" sells nothing, "fake" keeps customers and
+    // plus-subscription): "off" has no provider, "fake" keeps customers and
     // subscriptions in memory (local runs and tests, no network), "stripe"
     // calls Stripe. STRIPE_PRODUCT_ID is the product the prices belong to.
     // The secrets STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are never
     // here: wrangler secret put <NAME> --env <environment>.
     "PAYMENTS": "fake",
     "STRIPE_PRODUCT_ID": "prod_local",
+    // Whether a new purchase of Plus can be started: "open" or "closed".
+    // With "closed" and a provider, subscribers still manage, end and
+    // withdraw.
+    "PLUS_SALES": "open",
     // AI features (platform/ai.server.ts; openspec: ai-services): "capture"
     // answers with fixed readings and sends nothing (local runs, tests and
     // CI), "mistral" reads with Mistral's EU endpoint, "off" offers no AI.
@@ -156,10 +160,12 @@
         // every device's push reminders off.
         "PUSH_TRANSPORT": "webpush",
         "VAPID_PUBLIC_KEY": "BBj3Ks4p7TCgB1QOw4nUi6HdoxyEPI27VS2tjVSgiSnVAk_IQt8fOkHtSjuoGv9_74rImX3QPeQ2T-dkEfX0ePU",
-        // Nothing is sold until the terms of sale and the privacy notice
-        // are in place (wrangler-config.test.ts checks it).
+        // Nothing is sold until the terms of sale, the privacy notice and
+        // the seller's details are in place (wrangler-config.test.ts checks
+        // it).
         "PAYMENTS": "off",
         "STRIPE_PRODUCT_ID": "",
+        "PLUS_SALES": "closed",
         // Receipt reading with Mistral OCR on the EU endpoint; "off" turns
         // every AI service off (README, "Receipt reading").
         "AI_PROVIDER": "mistral",
@@ -227,6 +233,7 @@
         // account, made by hand. A live key is refused outside production.
         "PAYMENTS": "stripe",
         "STRIPE_PRODUCT_ID": "prod_VrfM0JcrECKUfZ",
+        "PLUS_SALES": "open",
         // Real readings, so a phone can try them before production.
         "AI_PROVIDER": "mistral",
         "INDEX_SOURCE": "statfin",
@@ -289,6 +296,7 @@
         "VAPID_PUBLIC_KEY": "",
         "PAYMENTS": "off",
         "STRIPE_PRODUCT_ID": "",
+        "PLUS_SALES": "closed",
         // Stored readings are shown; there is no AI provider.
         "AI_PROVIDER": "stored",
         "INDEX_SOURCE": "fixed",

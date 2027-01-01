@@ -34,6 +34,7 @@ async function subscriptionDeps(): Promise<SubscriptionDeps> {
     email: session.user.email,
     locale: session.user.locale,
     billing: context.billing,
+    plusForSale: context.plusForSale,
     subscriptions: billingRepository(context.db),
     plans: planRepository(context.db),
     users: userRepository(context.db),
@@ -45,7 +46,7 @@ async function subscriptionDeps(): Promise<SubscriptionDeps> {
   }
 }
 
-/** Whether Plus is sold here, and the user's own subscription. */
+/** Whether Plus can be bought here, and the user's own subscription. */
 export const getOwnSubscription = createServerFn({ method: 'GET' }).handler(
   async () => getSubscription(await subscriptionDeps()),
 )
@@ -83,18 +84,21 @@ export const openReadyPage = createServerFn({ method: 'POST' }).handler(
   async () => {
     const deps = await subscriptionDeps()
     const refreshed = await refreshSubscription(deps)
-    const { forSale, hasPlus, confirming } = await getSubscription(deps)
+    const { hasPlus, confirming } = await getSubscription(deps)
+    // The provider, not what is for sale: someone who paid just as new
+    // purchases closed still sees that they got Plus.
+    const hasProvider = deps.billing !== undefined
     if (!hasPlus) {
       const waiting = confirming || !refreshed.ok
       return {
-        forSale,
+        hasProvider,
         show: waiting ? ('confirming' as const) : ('purchase' as const),
         flats: [],
       }
     }
     const { db } = getRequestContext()
     return {
-      forSale,
+      hasProvider,
       show: 'ready' as const,
       flats: await flatsWithoutRentAccount({
         userId: deps.userId,

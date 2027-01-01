@@ -13,7 +13,7 @@ export const Route = createFileRoute('/_authed/plus_/ready')({
   loader: async () => {
     await redirectToAccountInDemo()
     const page = await openReadyPage()
-    if (!page.forSale) {
+    if (!page.hasProvider) {
       throw redirect({ to: '/account' })
     }
     if (page.show === 'purchase') {

@@ -44,6 +44,53 @@ function wranglerConfig(file = 'wrangler.jsonc'): WranglerConfig {
   return parsed.config as WranglerConfig
 }
 
+interface ProductionSetup {
+  vars: Record<string, string>
+  /** The secrets a deploy requires. */
+  secrets: string[]
+  /** The Finnish privacy notice and terms of use, as their source. */
+  privacy: string
+  terms: string
+}
+
+/**
+ * What production's settings still lack for what they turn on: connecting
+ * Stripe needs its secrets and product, and opening selling also the legal
+ * texts. Both are settings, so this is what makes CI fail for a premature one.
+ */
+function missingForProduction(setup: ProductionSetup): string[] {
+  const { vars, secrets, privacy, terms } = setup
+  const missing: string[] = []
+  const selling = vars.PLUS_SALES !== 'closed'
+  if (selling && vars.PLUS_SALES !== 'open') {
+    missing.push('PLUS_SALES open or closed')
+  }
+  if (vars.PAYMENTS !== 'stripe' && (selling || vars.PAYMENTS !== 'off')) {
+    missing.push('PAYMENTS stripe')
+  }
+  if (vars.PAYMENTS === 'stripe' || selling) {
+    // Without the webhook's secret every event is refused.
+    for (const name of ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']) {
+      if (!secrets.includes(name)) {
+        missing.push(`the secret ${name}`)
+      }
+    }
+    // A product's id, not empty or a placeholder.
+    if (!/^prod_[A-Za-z0-9]+$/.test(vars.STRIPE_PRODUCT_ID)) {
+      missing.push('STRIPE_PRODUCT_ID')
+    }
+  }
+  if (selling) {
+    if (!privacy.includes('Stripe')) {
+      missing.push('Stripe in the privacy notice')
+    }
+    if (!/heading: '[^']*[Mm]yyntiehdot/.test(terms)) {
+      missing.push('the terms of sale')
+    }
+  }
+  return missing
+}
+
 describe('Test inbox for end-to-end tests', () => {
   // The test inbox and x-test-client-ip are open only while capturing.
   test('Production does not capture emails', () => {
@@ -244,34 +291,86 @@ describe('Where Kotivalo Plus is sold', () => {
     readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
   test('Selling is closed in production', () => {
-    expect(wranglerConfig().env.production.vars.PAYMENTS).toBe('off')
+    expect(wranglerConfig().env.production.vars.PLUS_SALES).toBe('closed')
   })
 
-  test('Payments open in production only with the legal texts and the secrets', () => {
-    // Opening selling is a setting; this makes it fail CI until the privacy
-    // notice names Stripe, the terms have the terms of sale, and a deploy
-    // needs Stripe's secrets. Without the webhook's, every event is refused.
+  test("Production's settings meet their conditions", () => {
     const { vars, secrets } = wranglerConfig().env.production
-    if (vars.PAYMENTS === 'off') {
-      return
-    }
-    expect(secrets?.required).toEqual(
-      expect.arrayContaining(['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET']),
-    )
-    // A product's id, not empty or a placeholder.
-    expect(vars.STRIPE_PRODUCT_ID).toMatch(/^prod_[A-Za-z0-9]+$/)
-    expect(read('src/features/privacy/content/privacy.fi.ts')).toContain(
-      'Stripe',
-    )
-    expect(read('src/features/privacy/content/terms.fi.ts')).toMatch(
-      /heading: '[^']*[Mm]yyntiehdot/,
-    )
+    expect(
+      missingForProduction({
+        vars,
+        secrets: secrets?.required ?? [],
+        privacy: read('src/features/privacy/content/privacy.fi.ts'),
+        terms: read('src/features/privacy/content/terms.fi.ts'),
+      }),
+    ).toEqual([])
+  })
+
+  /** Made-up settings with everything in place for selling. */
+  const ready: ProductionSetup = {
+    vars: {
+      PAYMENTS: 'stripe',
+      PLUS_SALES: 'open',
+      STRIPE_PRODUCT_ID: 'prod_Fixture1',
+    },
+    secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
+    privacy: 'Maksut hoitaa Stripe.',
+    terms: "heading: 'Kotivalo Plussan myyntiehdot'",
+  }
+
+  test('The provider can be connected before selling opens', () => {
+    expect(
+      missingForProduction({
+        ...ready,
+        vars: { ...ready.vars, PLUS_SALES: 'closed' },
+        privacy: '',
+        terms: '',
+      }),
+    ).toEqual([])
+  })
+
+  test('opening asks for the legal texts', () => {
+    expect(missingForProduction(ready)).toEqual([])
+    expect(missingForProduction({ ...ready, privacy: '', terms: '' })).toEqual([
+      'Stripe in the privacy notice',
+      'the terms of sale',
+    ])
+  })
+
+  test('the provider asks for its secrets and product', () => {
+    expect(
+      missingForProduction({
+        ...ready,
+        vars: { ...ready.vars, STRIPE_PRODUCT_ID: '' },
+        secrets: [],
+      }),
+    ).toEqual([
+      'the secret STRIPE_SECRET_KEY',
+      'the secret STRIPE_WEBHOOK_SECRET',
+      'STRIPE_PRODUCT_ID',
+    ])
+  })
+
+  test.each(['off', 'fake'])('opening needs Stripe, not %s', (PAYMENTS) => {
+    expect(
+      missingForProduction({
+        ...ready,
+        vars: { ...ready.vars, PAYMENTS },
+      }),
+    ).toContain('PAYMENTS stripe')
   })
 
   test('Local runs use the fake and staging uses Stripe', () => {
     const config = wranglerConfig()
     expect(config.vars.PAYMENTS).toBe('fake')
     expect(config.env.staging.vars.PAYMENTS).toBe('stripe')
+  })
+
+  test('Every environment says whether new purchases can start', () => {
+    const config = wranglerConfig()
+    expect(config.vars.PLUS_SALES).toBe('open')
+    expect(config.env.staging.vars.PLUS_SALES).toBe('open')
+    expect(config.env.demo.vars.PLUS_SALES).toBe('closed')
   })
 
   test('Every environment names the product its prices belong to', () => {

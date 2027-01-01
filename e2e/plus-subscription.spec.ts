@@ -9,6 +9,7 @@ import { addFlat, flatId, kuusikuja } from './support/flats'
 import {
   answerPayment,
   buyPlus,
+  closeNewPurchases,
   closeSelling,
   endSubscription,
   manageSubscription,
@@ -58,6 +59,58 @@ test.describe('Where Kotivalo Plus is sold', () => {
 
     await expect(freeCard(page)).toBeVisible()
     await expect(buyLink(page)).toHaveCount(0)
+  })
+
+  test('New purchases are closed', async ({ page }) => {
+    await annika(page)
+    await closeNewPurchases(page)
+
+    await page.goto('/plus')
+    await expect(page).toHaveURL(/\/account$/)
+
+    await expect(freeCard(page)).toBeVisible()
+    await expect(buyLink(page)).toHaveCount(0)
+  })
+
+  test('A subscriber manages and withdraws while new purchases are closed', async ({
+    page,
+  }) => {
+    await annika(page)
+    await buyPlus(page)
+    await closeNewPurchases(page)
+    await openAccount(page)
+
+    await expect(plusCard(page)).toContainText('€49.00')
+    await expect(
+      plusCard(page).getByRole('button', { name: 'Manage subscription' }),
+    ).toBeVisible()
+    await expect(
+      plusCard(page).getByRole('button', { name: 'End subscription' }),
+    ).toBeVisible()
+    await page.getByRole('link', { name: 'Withdraw from the purchase' }).click()
+    await waitForHydration(page)
+    await page.getByRole('button', { name: 'Confirm withdrawal' }).click()
+
+    await expect(page.getByRole('status')).toContainText(
+      '€49.00 has been refunded',
+    )
+    await openAccount(page)
+    await expect(freeCard(page)).toBeVisible()
+  })
+
+  test('A payment page opened before the closing is honoured', async ({
+    page,
+  }) => {
+    await annika(page)
+    await openPayment(page)
+    await closeNewPurchases(page)
+
+    await answerPayment(page, 'pay')
+
+    await expect(page).toHaveURL(/\/plus\/ready$/)
+    await expect(
+      page.getByRole('heading', { name: 'You now have Kotivalo Plus' }),
+    ).toBeVisible()
   })
 
   test('the withdrawal page is closed when nothing is sold', async ({

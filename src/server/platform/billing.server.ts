@@ -6,7 +6,8 @@
 // - fake (billing-fake.server.ts): keeps customers and subscriptions in
 //   memory, for local runs and tests, so they never need a network
 // - off: nothing is sold; `createBilling()` returns undefined
-// PAYMENTS in wrangler.jsonc picks one, as EMAIL_TRANSPORT does.
+// PAYMENTS in wrangler.jsonc picks one, as EMAIL_TRANSPORT does. Whether a new
+// purchase can be started is a setting of its own, PLUS_SALES (plusSalesOpen).
 import { z } from 'zod'
 import { plusPrice } from '#/lib/plus-price'
 import {
@@ -442,7 +443,27 @@ function isTestKey(key: string): boolean {
 }
 
 /**
- * The provider for this environment, or undefined when nothing is sold.
+ * Whether PLUS_SALES lets new purchases start (openspec: plus-subscription);
+ * they also need a provider. An unknown value fails loudly, as PAYMENTS does.
+ * `closed` is a request's own wish to see new purchases closed, honoured only
+ * with the fake; nothing a request says can open them.
+ */
+export function plusSalesOpen(
+  env: { PAYMENTS: string; PLUS_SALES: string },
+  options: { closed?: boolean } = {},
+): boolean {
+  switch (env.PLUS_SALES) {
+    case 'open':
+      return !(env.PAYMENTS === 'fake' && options.closed)
+    case 'closed':
+      return false
+    default:
+      throw new Error(`Unknown PLUS_SALES "${env.PLUS_SALES}"`)
+  }
+}
+
+/**
+ * The provider for this environment, or undefined when there is none.
  * Misconfiguration fails loudly, naming the setting and never the key.
  * `closed` is a request's own wish to see selling closed: honoured only by
  * the fake, so a header can never close (or open) the real thing.

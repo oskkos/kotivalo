@@ -3,6 +3,7 @@ import { BillingError } from '#/server/billing/billing'
 import { signEvent } from '#/server/billing/signature'
 import {
   createBilling,
+  plusSalesOpen,
   createStripeBilling,
   STRIPE_API_VERSION,
   type PaymentsEnv,
@@ -690,6 +691,26 @@ describe('Where Kotivalo Plus is sold', () => {
   test('an unknown setting fails loudly', () => {
     expect(() => createBilling(env({ PAYMENTS: 'paypal' }))).toThrow(
       /Unknown PAYMENTS/,
+    )
+  })
+
+  test('new purchases start only when the setting is open', () => {
+    for (const PAYMENTS of ['fake', 'stripe']) {
+      expect(plusSalesOpen({ PAYMENTS, PLUS_SALES: 'open' })).toBe(true)
+      expect(plusSalesOpen({ PAYMENTS, PLUS_SALES: 'closed' })).toBe(false)
+    }
+  })
+
+  test('a request closes new purchases only with the fake', () => {
+    const closed = { closed: true }
+    const open = { PLUS_SALES: 'open' }
+    expect(plusSalesOpen({ ...open, PAYMENTS: 'fake' }, closed)).toBe(false)
+    expect(plusSalesOpen({ ...open, PAYMENTS: 'stripe' }, closed)).toBe(true)
+  })
+
+  test.each(['', 'yes'])('fails loudly for PLUS_SALES "%s"', (PLUS_SALES) => {
+    expect(() => plusSalesOpen({ PAYMENTS: 'fake', PLUS_SALES })).toThrow(
+      /Unknown PLUS_SALES/,
     )
   })
 
