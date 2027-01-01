@@ -1311,7 +1311,7 @@
   "plus_order_email_renews": "Tilaus uusiutuu seuraavan kerran {date} samaan hintaan ja jatkuu, kunnes päätät sen.",
   "plus_order_email_seller": "Myyjä on {name}, {address}.",
   "plus_order_email_subject": "Tilausvahvistus: Kotivalo Plus",
-  "plus_order_email_withdraw": "Voit peruuttaa oston syytä kertomatta {date} asti, ja saat koko maksun takaisin. Valitse tilisivulla Peruuta osto tai kirjoita osoitteeseen {address}. Voit käyttää tämän viestin lopussa olevaa peruuttamislomaketta, mutta sen käyttö ei ole pakollista. Määräajan noudattamiseksi riittää, että lähetät ilmoituksen ennen määräajan päättymistä. Maksu palautetaan samalla maksutavalla viimeistään 14 päivän kuluttua ilmoituksesta. Kun käytät Peruuta osto -toimintoa, saat vahvistuksen sähköpostiin.",
+  "plus_order_email_withdraw": "Voit peruuttaa oston syytä kertomatta {date} asti, ja saat koko maksun takaisin. Valitse tilisivulla Peruuta osto tai kirjoita osoitteeseen {address}. Voit käyttää tämän viestin lopussa olevaa peruuttamislomaketta, mutta sen käyttö ei ole pakollista. Määräajan noudattamiseksi riittää, että lähetät ilmoituksen ennen määräajan päättymistä. Maksu palautetaan samalla maksutavalla viimeistään 14 päivän kuluttua ilmoituksesta. Kun käytät Peruuta osto -toimintoa, saat sähköpostiin vahvistuksen, jossa on ilmoituksesi sisältö ja lähetysaika.",
   "plus_page_read_only": "Asunto on vain luku -tilassa, joten et voi lisätä tai muuttaa sen tietoja.",
   "plus_page_title": "Kotivalo Plus – Kotivalo",
   "plus_price_label": "Hinta",

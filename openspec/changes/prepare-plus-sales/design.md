@@ -104,7 +104,7 @@ Both parameters are from Stripe's documentation and not yet tried. `submit_type`
 
 The confirmation has the form's fields as text at its end, filled in where Kotivalo knows the answer (the seller, the service, the order date), since an email is the durable medium. The app's withdrawal function stays the first way, and a free-form message is enough too; the text says so.
 
-The Finnish wording follows the model in the Ministry of Justice's decree. The decree couldn't be read while writing this (see Open Questions); the implementation takes it from the decree and not from memory.
+The Finnish wording follows the model in the Ministry of Justice's decree. The source is under Open Questions.
 
 The email becomes long. Order: what was bought and when it renews, how to end it, withdrawing, what Plus includes, the seller and the complaints body, the form.
 
@@ -122,5 +122,5 @@ No database change. Merging deploys with `PAYMENTS` `off` and `PLUS_SALES` `clos
 
 ## Open Questions
 
-- **The exact Finnish form in the Ministry of Justice's decree.** To fetch at the start of group 3; if the page can't be read from here, the owner pastes it.
+- **The exact form: answered 2027-01-01.** Read through Finlex's open data: decree 110/2014, whose annex II (the form) is in force as amended by 754/2022, in Finnish and Swedish. Annex I (the instructions) was last amended by 165/2026, for the withdrawal function. The English form is from Directive 2011/83/EU, annex I(B), without the fax number that a later amendment dropped.
 - **The address and the phone number.** The owner gives them before opening. The KKV asks for the address of the place of business, so a post-office box may not do. This doesn't block this change.

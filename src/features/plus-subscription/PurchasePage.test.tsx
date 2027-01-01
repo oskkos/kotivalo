@@ -25,7 +25,7 @@ describe("The seller's details", () => {
 
     const seller = screen.getByRole('region', { name: 'Seller' })
     for (const part of [
-      'Oskari Kosonen, business ID 3675431-4',
+      'Oskari Kosonen, Business ID 3675431-4',
       'Address: Esimerkkikatu 1, 00100 Helsinki',
       'Phone: +358 40 000 0000',
       'Email: support@kotivalo.app',
