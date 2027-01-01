@@ -82,13 +82,13 @@ December 2026, newest first. The Finnish texts to approve; Swedish and English f
 
 | Id | Size | Plus | Guide page | Title | Text |
 | --- | --- | --- | --- | --- | --- |
-| `rent-increase` | big | – | vuokrankorotus | Ehdotus vuokrankorotuksesta | Tallenna sopimuksen korotusehto, niin Kotivalo ehdottaa uutta vuokraa ja näyttää laskun. Sinä päätät summan. |
+| `rent-increase` | big | – | vuokrankorotus | Ehdotus vuokrankorotuksesta | Tallenna sopimuksen korotusehto, niin Kotivalo ehdottaa uutta vuokraa ja näyttää laskelman. Sinä päätät summan. |
 | `several-tenants` | improvement | – | | | Vuokrasuhteella voi olla useampi vuokralainen, ja sen voi tallentaa ennen sopimuksen tekoa. |
 | `attention` | big | – | asunnot | Vaatii huomiota | Asuntolista kokoaa hoidettavat asiat: puuttuvat vuokrat, palauttamattomat vakuudet ja päättyvät vuokrasuhteet. |
 | `wide-screens` | improvement | – | | | Kotivalo käyttää tietokoneen leveän näytön paremmin hyödyksi. |
 | `tax-help` | big | – | kysy-verotuksesta | Kysy verotuksesta | Vastauksia vuokranantajan verokysymyksiin Verohallinnon ohjeista, lainausten ja linkkien kera. Omat kysymykset kuuluvat Kotivalo Plussaan. |
 | `building-info` | improvement | – | | | Huoltoyhtiön ja isännöitsijän yhteystiedot saa talteen asunnon tietoihin. |
-| `housing-company-papers` | big | Plus | dokumentit | Taloyhtiön paperit luetaan puolestasi | Lisää vastikelasku, kokouskutsu tai tilinpäätös, niin saat tiivistelmän, päivämäärät ja ehdotukset vastikkeiden muutoksista. |
+| `housing-company-papers` | big | Plus | dokumentit | Taloyhtiön paperit luetaan puolestasi | Lisää taloyhtiön paperi, niin saat tiivistelmän ja päivämäärät. Vastikelaskusta saat myös ehdotukset vastikkeiden muutoksista. |
 | `receipt-reading` | big | Plus | tulot-ja-menot | Kuitti täyttää kirjauksen | Ota kuitista kuva, niin summa, päivä ja kategoria täyttyvät. Tarkista ja tallenna. |
 | `ledger` | big | – | tulot-ja-kulut-kuukausittain | Tulot ja kulut kuukausittain | Asunnon vuokrat, vastikkeet ja kirjaukset yhdellä sivulla. |
 | `year-rent-paid` | improvement | – | | | Vuoden vuokrat voi merkitä maksetuiksi kerralla. |
@@ -99,7 +99,7 @@ December 2026, newest first. The Finnish texts to approve; Swedish and English f
 | `recording-rights` | improvement | – | | | Omistaja voi antaa jäsenelle kirjausoikeuden. |
 | `change-history` | improvement | Plus | | | Muutoshistoria näyttää, kuka muutti ja mitä. |
 | `reminders` | big | Plus | muistutukset | Muistutukset | Sähköposti tai ilmoitus, kun vuokra on myöhässä, vuokrasuhde päättyy tai vakuus on palauttamatta. |
-| `improvement-deduction` | improvement | – | | | Perusparannuksen voi vähentää kymmenessä vuodessa. |
+| `improvement-deduction` | improvement | – | | | Perusparannuksen voi vähentää tasapoistoina 10 vuoden aikana. |
 | `one-off-months` | improvement | – | | | Yhden kuukauden vuokran tai vastikkeen voi muuttaa. |
 
 ## Risks / Trade-offs
