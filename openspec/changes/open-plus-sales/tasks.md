@@ -6,7 +6,7 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 - [x] 1.2 `scripts/stripe/check.ts` and `pnpm stripe:check`: reads them with the key from the environment, opens a payment page in each language with the app's `createBilling()`, prints the links, and on Enter closes the pages and deletes the customers. It never prints the key. Knip finds it through the script in `package.json`.
 - [x] 1.3 Run it against the sandbox with a restricted key (owner's key in the environment). Write the permissions it needs, and those of the app's other calls, in the README.
 - [x] 1.4 README "Payments": setting up the live account (business details, product, portal, retries, receipts, webhook with its five events, restricted key, secrets), the order of connecting and opening (design decision 1), following the first order, and refunding unused time by hand. Remove "make the first purchase and its withdrawal yourself", with the reason. CLAUDE.md "Commands".
-- [ ] 1.5 Buy, end and withdraw once in the sandbox with that restricted key, so a missing permission shows here (the owner's key).
+- [x] 1.5 Buy, end and withdraw once in the sandbox with that restricted key, so a missing permission shows here (the owner's key).
 
 ## 2. The terms of sale
 
@@ -40,7 +40,7 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 ## 6. Before opening: the owner's steps
 
-- [ ] 6.1 Groups 1–5 pushed with CI green; the `pr-review` skill, its findings fixed.
+- [x] 6.1 Groups 1–5 pushed with CI green; the `pr-review` skill, its findings fixed.
 - [ ] 6.2 The owner has the live Stripe account set up, and both production secrets set.
 - [ ] 6.3 The connecting pull request (`PAYMENTS` `stripe`, `STRIPE_PRODUCT_ID`, the secrets required, `PLUS_SALES` `closed`) is merged, and an event sent from Stripe's Dashboard is answered 200.
 - [ ] 6.4 The owner has run `pnpm stripe:check` with the live key and looked at the payment page in three languages, and on a phone with Apple Pay and Google Pay. What it showed is written in design.md.
