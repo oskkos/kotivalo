@@ -209,5 +209,5 @@ No database change.
 ## Open Questions
 
 - The seller's address and phone number. They block only the last group. The KKV asks for the address of the place of business, so a post-office box may not do.
-- Which Stripe company is named in the notice. Stripe's agreement seems to name Stripe Payments Europe, Limited for Finland, but that part of it was read only as a summary. To be checked from the live account's agreement before the text is final.
+- Which Stripe company is named in the notice: settled on 2027-01-01. Section 12 of Stripe's services agreement (modified 28.9.2026) puts Finland under Stripe Payments Europe, Limited, with Stripe Technology Europe, Limited as an additional party for regulated financial services. The data processing agreement (28.9.2026) has Stripe as a processor for its services and a controller of its own for fraud monitoring, anti-money-laundering and know-your-customer duties, with transfers to Stripe, LLC; Stripe, LLC states that it is certified under the Data Privacy Framework (its policy of 28.4.2026; the Department of Commerce's list was not opened). The live account's agreement is still worth a look.
 - Whether Stripe's receipts show the seller's address and that the price has no VAT (#183). It is looked at in the sandbox and set in the account's invoice settings.

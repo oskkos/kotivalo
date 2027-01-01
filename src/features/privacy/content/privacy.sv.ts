@@ -48,6 +48,10 @@ export const privacySv: LegalDocument = {
           ' Om du har Kotivalo Plus och när det beviljades, när ett tidsbegränsat Plus upphör samt vilken av dina bostäder som är den aktiva bostaden i gratisversionen. De avgör vilka bostäder du kan föra in uppgifter för och hur mycket lagringsutrymme du har. Dessutom om dina kvitton och vederlagsfakturor läses med AI (förvalt på); du kan ändra valet i formuläret för en ny utgift och ett nytt dokument. Grund: avtal.',
         ),
         p(
+          strong('Köp av Kotivalo Plus.'),
+          ' När du köper Kotivalo Plus sparar vi prenumerationens koder i betaltjänsten, status, pris, faktureringsintervall, datumen för perioden och för när prenumerationen upphör samt tidpunkterna för en eventuell ångring och återbetalning. Kortuppgifterna ger du direkt till betaltjänsten, och Kotivalo ser dem inte. Grund: avtal. För bokföringen sparar vi verifikationerna över köp och återbetalningar. Grund: lagstadgad skyldighet.',
+        ),
+        p(
           strong('Läsningar av husbolagets handlingar.'),
           ' När Kotivalo Plus läser en av husbolagets handlingar (en vederlagsfaktura eller ett vederlagsmeddelande, ett meddelande, en kallelse till bolagsstämma, ett protokoll eller en bokslutshandling) sparar vi läsningen tillsammans med dokumentet: handlingens bolag och bostadsbeteckning, dess kategori, perioderna, radernas namn och belopp, behandlingen av finansieringsvederlaget och meningen som den lästes från samt de korrigeringar du gör. Till läsningen hör handlingens sammanfattning och de datum den nämner samt dina korrigeringar av dem; sammanfattningen kan nämna personer, trots att AI:n har ombetts utelämna namn. Vi sparar också de namn du har kopplat till bostadens vederlag, så att nästa faktura känns igen. De syns för dem som får föra in bostadens uppgifter. Handlingens fil skickas för läsning så fort du väljer den på dokumentets formulär, också om du inte sparar dokumentet. När läsningen är klar håller webbläsaren den förseglad i högst 24 timmar, och den sparas först när du sparar dokumentet; en förseglad läsning sparas inte på servern. Grund: avtal (en funktion i Kotivalo Plus).',
         ),
@@ -133,6 +137,9 @@ export const privacySv: LegalDocument = {
             'Läsningen av en av husbolagets handlingar och dess sammanfattning sparas så länge dokumentet finns, och radnamnen du har kopplat till ett vederlag så länge vederlaget finns.',
           ],
           [
+            'Uppgifterna om prenumerationen sparas i Kotivalo tills du raderar ditt konto. Verifikationerna över köp och återbetalningar sparas i sex år efter utgången av det år då räkenskapsperioden avslutades, eftersom bokföringslagen kräver det. De finns kvar i betaltjänsten och i Kotivalos bokföring också efter att kontot har raderats.',
+          ],
+          [
             'Säkerhetskopior sparas i 30 dagar. Uppgifter som raderats i appen försvinner alltså helt senast efter 30 dagar.',
           ],
           ['Resend sparar skickade e-postmeddelanden i 30 dagar.'],
@@ -158,9 +165,13 @@ export const privacySv: LegalDocument = {
             strong('Mistral AI SAS'),
             ': läsning av ett kvitto, en faktura eller en av husbolagets handlingar i Kotivalo Plus. Till tjänsten skickas filens bild eller PDF, som kan visa namn, adresser och de sista siffrorna i ett betalkort. Tjänsten behandlar den i datacenter i EU eller EES, sparar den inte efter läsningen och använder den inte för att träna modeller. Även för att svara på en skattefråga i Kotivalo Plus: frågans text skickas som den är, på samma villkor. Kotivalo sparar varken frågan eller svaret.',
           ],
+          [
+            strong('Stripe Payments Europe, Limited'),
+            ' (Irland): betalningar, prenumerationer, kvitton och återbetalningar för Kotivalo Plus. Till tjänsten skickas din e-postadress, ditt språk och din slumpmässiga användarkod när du går till betalningen, och på Stripes sida ger du kortuppgifterna. Stripe behandlar uppgifterna för Kotivalos räkning och som självständig personuppgiftsansvarig när bolaget förhindrar bedrägerier, uppfyller sina lagstadgade skyldigheter och förmedlar betalningen till bankerna. Uppgifter överförs också till USA.',
+          ],
         ),
         p(
-          'Uppgifter överförs till USA med stöd av ramverket för dataskydd mellan EU och USA (Data Privacy Framework); Cloudflare och Resend har anslutit sig till det. Som reserv gäller Europeiska kommissionens standardavtalsklausuler. Vissa av Mistral AI:s egna underbiträden, till exempel säkerhetstjänster, kan finnas utanför EES; överföringarna grundar sig då på Europeiska kommissionens beslut om adekvat skyddsnivå eller på standardavtalsklausulerna.',
+          'Uppgifter överförs till USA med stöd av ramverket för dataskydd mellan EU och USA (Data Privacy Framework); Cloudflare, Resend och Stripe har anslutit sig till det. Som reserv gäller Europeiska kommissionens standardavtalsklausuler. Vissa av Mistral AI:s egna underbiträden, till exempel säkerhetstjänster, kan finnas utanför EES; överföringarna grundar sig då på Europeiska kommissionens beslut om adekvat skyddsnivå eller på standardavtalsklausulerna.',
         ),
         p(
           'Att företagen har anslutit sig kan du kontrollera i ramverkets förteckning (',

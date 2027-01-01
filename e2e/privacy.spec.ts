@@ -244,6 +244,26 @@ test.describe('The privacy notice', () => {
       page.getByText(/Se näkyy kaikille, joilla on pääsy asuntoon\./),
     ).toBeVisible()
   })
+
+  test('The privacy notice names the purchases and Stripe', async ({
+    page,
+  }) => {
+    await page.goto('/privacy')
+
+    await expect(
+      page.getByText(/^Kotivalo Plussan ostaminen\. Kun ostat/),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /^Stripe Payments Europe, Limited \(Irlanti\).*sähköpostiosoitteesi.*Stripen sivulla annat kortin tiedot/,
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText(
+        /tositteet säilytetään kuusi vuotta.*myös tilin poistamisen jälkeen/,
+      ),
+    ).toBeVisible()
+  })
 })
 
 test.describe('The privacy notice names what the browser keeps on the device', () => {

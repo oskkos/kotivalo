@@ -48,6 +48,10 @@ export const privacyFi: LegalDocument = {
           ' Onko sinulla Kotivalo Plus ja milloin se myönnettiin, milloin määräaikainen Plus päättyy sekä mikä asunnoistasi on ilmaisversiossa aktiivinen asunto. Niillä ratkaistaan, mihin asuntoihin voit kirjata tietoja ja paljonko tallennustilaa sinulla on. Lisäksi se, luetaanko kuittisi ja vastikelaskusi tekoälyllä (oletuksena päällä); voit muuttaa valintaa uuden menon ja uuden dokumentin lomakkeella. Peruste: sopimus.',
         ),
         p(
+          strong('Kotivalo Plussan ostaminen.'),
+          ' Kun ostat Kotivalo Plussan, tallennamme tilauksen tunnukset maksupalvelussa, tilan, hinnan, laskutusvälin, kauden ja päättymisen päivät sekä mahdollisen peruutuksen ja palautuksen ajat. Kortin tiedot annat suoraan maksupalvelulle, eikä Kotivalo näe niitä. Peruste: sopimus. Kirjanpitoon säilytämme tositteet ostoista ja palautuksista. Peruste: lakisääteinen velvoite.',
+        ),
+        p(
           strong('Taloyhtiön papereiden lukemiset.'),
           ' Kun Kotivalo Plus lukee taloyhtiön paperin (vastikelaskun tai -ilmoituksen, tiedotteen, yhtiökokouskutsun, pöytäkirjan tai tilinpäätöksen), tallennamme lukemisen dokumentin yhteyteen: paperin yhtiön ja asunnon tunnuksen, sen luokan, jaksot, rivien nimet ja summat, rahoitusvastikkeen käsittelyn ja lauseen, josta se luettiin, sekä korjaukset, jotka teet. Lukemiseen kuuluvat paperin tiivistelmä ja sen mainitsemat päivämäärät sekä korjauksesi niihin; tiivistelmä voi mainita henkilöitä, vaikka tekoälyä on pyydetty jättämään nimet pois. Lisäksi tallennamme nimet, jotka olet yhdistänyt asunnon vastikkeeseen, jotta seuraava lasku tunnistetaan. Ne näkyvät niille, jotka saavat kirjata asunnon tietoja. Paperin tiedosto lähtee lukemiseen heti, kun valitset sen dokumentin lomakkeella, myös jos et tallenna dokumenttia. Kun lukeminen on valmis, selain pitää sen sinetöitynä enintään 24 tuntia, ja se tallennetaan vasta, kun tallennat dokumentin; sinetöityä lukemista ei säilytetä palvelimella. Peruste: sopimus (Kotivalo Plussan ominaisuus).',
         ),
@@ -133,6 +137,9 @@ export const privacyFi: LegalDocument = {
             'Taloyhtiön paperin lukeminen ja tiivistelmä säilyvät niin kauan kuin sen dokumentti, ja rivien nimet, jotka olet yhdistänyt vastikkeeseen, niin kauan kuin vastike.',
           ],
           [
+            'Tilauksen tiedot säilyvät Kotivalossa, kunnes poistat tilisi. Ostojen ja palautusten tositteet säilytetään kuusi vuotta sen vuoden lopusta, jona tilikausi päättyi, koska kirjanpitolaki edellyttää sitä. Ne säilyvät maksupalvelussa ja Kotivalon kirjanpidossa myös tilin poistamisen jälkeen.',
+          ],
+          [
             'Varmuuskopiot säilyvät 30 päivää. Sovelluksessa poistetut tiedot poistuvat siis kokonaan viimeistään 30 päivän kuluttua.',
           ],
           ['Resend säilyttää lähetetyt sähköpostit 30 päivää.'],
@@ -156,9 +163,13 @@ export const privacyFi: LegalDocument = {
             strong('Mistral AI SAS'),
             ': kuitin, laskun tai taloyhtiön paperin lukeminen Kotivalo Plussassa. Palveluun lähtee tiedoston kuva tai PDF, jossa voi näkyä nimiä, osoitteita ja maksukortin viimeisiä numeroita. Palvelu käsittelee sen EU:ssa tai ETA:ssa sijaitsevissa tietokeskuksissa, eikä säilytä sitä lukemisen jälkeen eikä käytä sitä mallien kouluttamiseen. Myös verokysymykseen vastaaminen Kotivalo Plussassa: palveluun lähtee kysymyksen teksti sellaisenaan, samoin ehdoin. Kotivalo ei tallenna kysymystä eikä vastausta.',
           ],
+          [
+            strong('Stripe Payments Europe, Limited'),
+            ' (Irlanti): Kotivalo Plussan maksut, tilaukset, kuitit ja palautukset. Palveluun lähtee sähköpostiosoitteesi, kielesi ja satunnainen käyttäjätunnuksesi, kun siirryt maksamaan, ja Stripen sivulla annat kortin tiedot. Stripe käsittelee tietoja Kotivalon puolesta ja omana rekisterinpitäjänään, kun se estää petoksia, täyttää lakisääteisiä velvoitteitaan ja välittää maksun pankeille. Tietoja siirretään myös Yhdysvaltoihin.',
+          ],
         ),
         p(
-          'Tietoja siirretään Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) perusteella; Cloudflare ja Resend ovat sitoutuneet siihen. Varalla ovat Euroopan komission vakiosopimuslausekkeet. Osa Mistral AI:n omista alikäsittelijöistä, kuten tietoturvapalvelut, voi toimia ETA:n ulkopuolella; siirrot perustuvat silloin Euroopan komission päätökseen tietosuojan riittävyydestä tai vakiosopimuslausekkeisiin.',
+          'Tietoja siirretään Yhdysvaltoihin EU:n ja Yhdysvaltojen välisen tietosuojakehyksen (Data Privacy Framework) perusteella; Cloudflare, Resend ja Stripe ovat sitoutuneet siihen. Varalla ovat Euroopan komission vakiosopimuslausekkeet. Osa Mistral AI:n omista alikäsittelijöistä, kuten tietoturvapalvelut, voi toimia ETA:n ulkopuolella; siirrot perustuvat silloin Euroopan komission päätökseen tietosuojan riittävyydestä tai vakiosopimuslausekkeisiin.',
         ),
         p(
           'Yritysten sitoutumisen voit tarkistaa tietosuojakehyksen luettelosta (',

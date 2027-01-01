@@ -25,9 +25,9 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 ## 4. The privacy notice
 
-- [ ] 4.1 Check from Stripe's agreement which company is the contracting party for Finland, and its present data processing agreement and Data Privacy Framework certification.
-- [ ] 4.2 The Finnish texts as approved in design.md, Swedish and English through the `translate` skill, `PRIVACY_DATE`. Playwright: "The privacy notice names the purchases and Stripe".
-- [ ] 4.3 `docs/privacy/record-of-processing.md` (purchases and bookkeeping, the source `stripe` in 1.6) and `docs/privacy/subprocessors.md` (Stripe, its two roles, links, the date of the review).
+- [x] 4.1 Check from Stripe's agreement which company is the contracting party for Finland, and its present data processing agreement and Data Privacy Framework certification.
+- [x] 4.2 The Finnish texts as approved in design.md, Swedish and English through the `translate` skill, `PRIVACY_DATE`. Playwright: "The privacy notice names the purchases and Stripe".
+- [x] 4.3 `docs/privacy/record-of-processing.md` (purchases and bookkeeping, the source `stripe` in 1.6) and `docs/privacy/subprocessors.md` (Stripe, its two roles, links, the date of the review).
 
 ## 5. The price and the guide
 

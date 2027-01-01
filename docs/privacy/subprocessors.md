@@ -4,7 +4,7 @@ Internal. The privacy notice and the terms of use name these; a new
 subprocessor means a new version of the terms (`TERMS_VERSION`) and an update
 to the notice and `record-of-processing.md`.
 
-Last reviewed: 2026-12-24. Check the links and certifications again before
+Last reviewed: 2026-12-24; Stripe 2027-01-01. Check the links and certifications again before
 opening the app to people outside the team.
 
 |                | Cloudflare, Inc.                                                                                                                        | Resend, Inc.                                                                                                                                                   |
@@ -52,6 +52,30 @@ question nor the answer is stored by Kotivalo (1.13).
 - Changes: Mistral emails subscribers of the list about a new subprocessor;
   objections within 10 days of the notice (DPA, section 7).
 - Plan: pay as you go with a spending limit.
+
+## Stripe Payments Europe, Limited (Ireland)
+
+Added with the opening of selling (openspec: plus-subscription): payments,
+subscriptions, receipts and refunds of Kotivalo Plus.
+
+- Two roles (data processing agreement, last updated 2026-09-28): a
+  **processor** when it provides its services to Kotivalo, and a **controller**
+  of its own for fraud monitoring, anti-money-laundering and know-your-customer
+  duties, its other legal duties and choosing banks and payment methods.
+- Data: the user's email address, language and random user id, sent when they
+  go to pay; the card details, given on Stripe's own page; invoices, payments
+  and refunds.
+- Contracting entity for Finland: Stripe Payments Europe, Limited (services
+  agreement, section 12, modified 2026-09-28), with Stripe Technology Europe,
+  Limited as an additional party for regulated financial services.
+- Region: data is transferred to Stripe, LLC in the United States.
+- Retention: the agreement states no fixed periods.
+- Services agreement: https://stripe.com/legal/ssa
+- DPA: https://stripe.com/legal/dpa
+- Transfer basis: EU–US Data Privacy Framework (Stripe, LLC states that it is
+  certified, https://stripe.com/legal/data-privacy-framework, effective
+  2026-04-28; the certification list not checked), the standard contractual
+  clauses as a fallback.
 
 ## Not subprocessors
 
