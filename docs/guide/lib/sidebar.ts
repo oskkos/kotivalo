@@ -55,6 +55,7 @@ export const SIDEBAR: SidebarGroup[] = [
       'aloitus',
       'asenna-kotivalo',
       'kotivalo-plus',
+      'kotivalo-plussan-ostaminen',
       'muistutukset',
       'tietosuoja',
     ],

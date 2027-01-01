@@ -229,3 +229,22 @@ export async function currentTenancyId(
   }
   return id
 }
+
+const LANGUAGE_NAMES = {
+  fi: 'language_fi',
+  sv: 'language_sv',
+  en: 'language_en',
+} as const
+
+/** Switches a signed-in account of the script's own to the project's language. */
+export async function toLanguage(page: Page) {
+  await page.goto('/account')
+  await waitForHydration(page)
+  await page
+    .getByRole('group', { name: /^(Language|Kieli|Språk)$/ })
+    .getByRole('button', { name: ui(LANGUAGE_NAMES[language()]) })
+    .click()
+  await expect(
+    page.getByRole('heading', { level: 1, name: ui('account_title') }),
+  ).toBeVisible()
+}

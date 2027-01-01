@@ -2,7 +2,7 @@
 // added while it had Plus, so the demo accounts (which have Plus) don't
 // change. It shows the choice of the active flat, the read-only flats, the
 // new flat page at the limit and the account page's card.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { setPlus } from '../../../e2e/support/plus'
 import {
   signIn,
@@ -10,30 +10,12 @@ import {
   waitForHydration,
 } from '../../../e2e/support/sign-in'
 import { shot } from './shot'
-import { fillInFlat, flatId, language, typedDate, ui, signedOut } from './ui'
+import { fillInFlat, flatId, signedOut, toLanguage, typedDate, ui } from './ui'
 
 // A fresh account, not Annika's demo state.
 test.use({ storageState: signedOut })
 
-const LANGUAGE_NAMES = {
-  fi: 'language_fi',
-  sv: 'language_sv',
-  en: 'language_en',
-} as const
-
 const flats = ['Koivupolku 7 A 4', 'Kuusikuja 3 B 12', 'Rantatie 12 C 30']
-
-async function toLanguage(page: Page) {
-  await page.goto('/account')
-  await waitForHydration(page)
-  await page
-    .getByRole('group', { name: /^(Language|Kieli|Språk)$/ })
-    .getByRole('button', { name: ui(LANGUAGE_NAMES[language()]) })
-    .click()
-  await expect(
-    page.getByRole('heading', { level: 1, name: ui('account_title') }),
-  ).toBeVisible()
-}
 
 test('Kotivalo Plus and the free version', async ({ page }) => {
   test.setTimeout(180_000)

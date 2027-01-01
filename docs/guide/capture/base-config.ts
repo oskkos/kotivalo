@@ -23,8 +23,6 @@ export const phone = {
   isMobile: true,
   hasTouch: true,
   trace: 'off',
-  // The guide shows the app as production has it: nothing is sold yet.
-  extraHTTPHeaders: { 'x-test-payments': 'off' },
 } as const satisfies PlaywrightTestConfig['use']
 
 /** The guide's languages, each with its own demo accounts and screenshots. */

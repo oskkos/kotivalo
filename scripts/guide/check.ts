@@ -101,7 +101,8 @@ const PLUS_SPECS = ['plus', 'reminders']
 export const PLUS_MARK_EXEMPT = ['kotivalo-plus', 'index']
 
 const PLUS_TAG = /<Plus\b/g
-const PLUS_LINK = /\[[^\]]*\]\((\/(?:(?:sv|en)\/)?kotivalo-plus\/?[^)]*)\)/g
+const PLUS_LINK =
+  /\[[^\]]*\]\((\/(?:(?:sv|en)\/)?kotivalo-plus(?:[/#][^)]*)?)\)/g
 
 /** How many `<Plus />` marks a page's source has. */
 export function plusMarksIn(source: string): number {
