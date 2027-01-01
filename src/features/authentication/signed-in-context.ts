@@ -6,6 +6,7 @@ const TERMS_FREE_PATHS = [
   '/account',
   '/account/delete',
   '/account/email',
+  '/plus/withdraw',
 ]
 
 export interface SignedInUser {
@@ -36,7 +37,8 @@ export function signedInContext<User extends SignedInUser>(
   }
   // A user who hasn't accepted the current terms does so before anything
   // else. The account pages stay open, so someone who doesn't accept can
-  // still download their data and delete their account. The welcome page
+  // still download their data and delete their account, and so does
+  // withdrawing from a purchase, a right the law gives. The welcome page
   // accepts them with the name.
   if (
     user.name !== '' &&

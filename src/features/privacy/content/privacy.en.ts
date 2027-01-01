@@ -165,7 +165,7 @@ export const privacyEn: LegalDocument = {
           ],
           [
             strong('Stripe Payments Europe, Limited'),
-            ' (Ireland): the payments, subscriptions, receipts and refunds of Kotivalo Plus. Your email address, language and random user id are sent to the service when you go to pay, and you give the card details on Stripe’s page. Stripe processes the data for Kotivalo, and as a controller of its own when it prevents fraud, meets its legal obligations and passes the payment on to the banks. Data is also transferred to the United States.',
+            ' (Ireland): the payments, subscriptions, receipts and refunds of Kotivalo Plus. Your email address, language and random user id are sent to the service when you go to pay, and your new email address if you change your address later. You give the card details on Stripe’s page. Stripe processes the data for Kotivalo, and as a controller of its own when it prevents fraud, meets its legal obligations and passes the payment on to the banks. Data is also transferred to the United States.',
           ],
         ),
         p(

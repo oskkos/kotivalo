@@ -227,7 +227,7 @@ test.describe('The purchase page', () => {
     await waitForHydration(page)
 
     const told = page.getByText(
-      /Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta ennen/,
+      /Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta etukäteen/,
     )
     await expectAbove(
       told,
@@ -246,10 +246,13 @@ test.describe('The purchase page', () => {
       .getByRole('link', { name: 'Kotivalo Plussan myyntiehdot' })
       .click()
 
-    await expect(page).toHaveURL(/\/terms#myyntiehdot$/)
+    await expect(page).toHaveURL(/\/terms\?from=%2Fplus#myyntiehdot$/)
     await expect(
       page.getByRole('heading', { name: 'Kotivalo Plussan myyntiehdot' }),
     ).toBeInViewport()
+
+    await page.getByRole('link', { name: 'Takaisin' }).click()
+    await expect(page).toHaveURL(/\/plus$/)
   })
 
   test('The liability for defects is told before the order', async ({

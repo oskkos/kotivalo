@@ -176,7 +176,7 @@ export function PurchasePage(props: { onBack: () => void; seller?: Seller }) {
             </FormHelperText>
           ) : null}
           <Link
-            href="/terms"
+            href="/terms?from=%2Fplus"
             sx={{ alignSelf: 'flex-start', fontWeight: 800, py: 1.25 }}
           >
             {m.legal_terms_link()}
@@ -187,7 +187,7 @@ export function PurchasePage(props: { onBack: () => void; seller?: Seller }) {
             {m.plus_purchase_sale_terms()}
           </Typography>
           <Link
-            href="/terms#myyntiehdot"
+            href="/terms?from=%2Fplus#myyntiehdot"
             sx={{ alignSelf: 'flex-start', fontWeight: 800, py: 1.25 }}
           >
             {m.plus_purchase_sale_terms_link()}

@@ -63,7 +63,7 @@ subscriptions, receipts and refunds of Kotivalo Plus.
   of its own for fraud monitoring, anti-money-laundering and know-your-customer
   duties, its other legal duties and choosing banks and payment methods.
 - Data: the user's email address, language and random user id, sent when they
-  go to pay; the card details, given on Stripe's own page; invoices, payments
+  go to pay, and a new email address when they change it; the card details, given on Stripe's own page; invoices, payments
   and refunds.
 - Contracting entity for Finland: Stripe Payments Europe, Limited (services
   agreement, section 12, modified 2026-09-28), with Stripe Technology Europe,
