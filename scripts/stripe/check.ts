@@ -85,12 +85,28 @@ async function main(): Promise<void> {
     typeof import('../../src/lib/plus-price.ts')
   >('src/lib/plus-price.ts')
 
-  const billing = createBilling({
-    PAYMENTS: 'stripe',
-    APP_ENVIRONMENT: live ? 'production' : 'staging',
-    STRIPE_PRODUCT_ID: product,
-    STRIPE_SECRET_KEY: key,
-  })
+  // The app's own error leaves Stripe's message out, and the message names the
+  // permission a restricted key lacks: print it here.
+  const tellingFetch: typeof fetch = async (input, init) => {
+    const response = await fetch(input, init)
+    if (!response.ok) {
+      const { error } = (await response
+        .clone()
+        .json()
+        .catch(() => ({}))) as { error?: { message?: string } }
+      console.log(redact(`  Stripe: ${error?.message ?? 'no message'}`))
+    }
+    return response
+  }
+  const billing = createBilling(
+    {
+      PAYMENTS: 'stripe',
+      APP_ENVIRONMENT: live ? 'production' : 'staging',
+      STRIPE_PRODUCT_ID: product,
+      STRIPE_SECRET_KEY: key,
+    },
+    { fetch: tellingFetch },
+  )
   if (!billing) {
     throw new Error('No provider')
   }
