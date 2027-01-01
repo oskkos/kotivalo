@@ -44,7 +44,7 @@ describe('The purchase page', () => {
     })
     const liability = screen.getByText(/The statutory liability for defects/)
     const button = screen.getByRole('button', { name: 'Get Kotivalo Plus' })
-    expect(link).toHaveAttribute('href', '/terms#myyntiehdot')
+    expect(link).toHaveAttribute('href', '/terms?from=%2Fplus#myyntiehdot')
     for (const part of [link, liability]) {
       expect(
         part.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING,

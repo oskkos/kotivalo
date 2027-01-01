@@ -165,7 +165,7 @@ export const privacyFi: LegalDocument = {
           ],
           [
             strong('Stripe Payments Europe, Limited'),
-            ' (Irlanti): Kotivalo Plussan maksut, tilaukset, kuitit ja palautukset. Palveluun lähtee sähköpostiosoitteesi, kielesi ja satunnainen käyttäjätunnuksesi, kun siirryt maksamaan, ja Stripen sivulla annat kortin tiedot. Stripe käsittelee tietoja Kotivalon puolesta ja omana rekisterinpitäjänään, kun se estää petoksia, täyttää lakisääteisiä velvoitteitaan ja välittää maksun pankeille. Tietoja siirretään myös Yhdysvaltoihin.',
+            ' (Irlanti): Kotivalo Plussan maksut, tilaukset, kuitit ja palautukset. Palveluun lähtee sähköpostiosoitteesi, kielesi ja satunnainen käyttäjätunnuksesi, kun siirryt maksamaan, ja uusi sähköpostiosoitteesi, jos vaihdat osoitetta myöhemmin. Kortin tiedot annat Stripen sivulla. Stripe käsittelee tietoja Kotivalon puolesta ja omana rekisterinpitäjänään, kun se estää petoksia, täyttää lakisääteisiä velvoitteitaan ja välittää maksun pankeille. Tietoja siirretään myös Yhdysvaltoihin.',
           ],
         ),
         p(

@@ -90,7 +90,7 @@ describe('The order confirmation email', () => {
     const text = confirmation('fi', complete)
 
     expect(text).toContain(
-      'Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta ennen.',
+      'Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta etukäteen.',
     )
     expect(text).not.toContain('samaan hintaan')
   })

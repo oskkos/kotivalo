@@ -22,7 +22,7 @@ The notice SHALL state:
   - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, reminders with the flat's address, the tenant's name, amounts and dates, the order confirmation of Kotivalo Plus with the price, the interval and dates, and the confirmation of a withdrawal with the name given on the notice, the notice's time, the purchase date and the price, stored in the United States for 30 days
   - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder or change notification encrypted so that it can't read it; a reminder notification shows the reminder's kind and the flat's address, and a change notification the display name of the person who changed the flat's data, the kind of change and the flat's address, on the devices of the others with access to the flat, also on their lock screens
   - Mistral AI (France), for reading a receipt, an invoice or a charge invoice on Kotivalo Plus: the file's image or PDF, which may show names, addresses and the last digits of a payment card, processed in data centres in the EU or the EEA, not kept after the reading and not used to train models. The file is sent when it is chosen, also when the entry or the document is never saved. Also for answering a tax question on Kotivalo Plus: the question as the user wrote it, on the same terms; Kotivalo stores neither the question nor the answer
-  - Stripe, for the payments, subscriptions, receipts and refunds of Kotivalo Plus: the user's email address, language and random user id, sent when the user goes to pay, and the card's details, which the user gives on Stripe's own page and Kotivalo doesn't see. Stripe acts for Kotivalo, and as a controller of its own when it prevents fraud, meets its legal duties and passes the payment to the banks
+  - Stripe, for the payments, subscriptions, receipts and refunds of Kotivalo Plus: the user's email address, language and random user id, sent when the user goes to pay, the new email address when the user changes it later, and the card's details, which the user gives on Stripe's own page and Kotivalo doesn't see. Stripe acts for Kotivalo, and as a controller of its own when it prevents fraud, meets its legal duties and passes the payment to the banks
 - the basis of the transfer to the United States: the EU–US Data Privacy Framework, with the standard contractual clauses as a fallback
 - the user's rights:
   - _Lataa tiedot_ and _Poista tili_ on the account page
@@ -148,3 +148,55 @@ The terms SHALL include processor terms for the personal data a user records abo
 #### Scenario: The processor terms name the providers
 - **WHEN** a visitor with Finnish as the language opens `/terms`
 - **THEN** the processor terms name Cloudflare, Resend and Mistral AI
+
+### Requirement: Accepting a new version of the terms
+A signed-in user with a display name who hasn't accepted the current terms version SHALL be sent to the acceptance page `/accept-terms` from every page for signed-in users. This covers:
+- users who signed up before terms existed
+- users who accepted an earlier version
+
+There are four exceptions, so a user who doesn't accept can still use their data rights and withdraw from a purchase:
+- the account page `/account`
+- the page `/account/delete`
+- the page `/account/email`
+- the page `/plus/withdraw` ("Withdrawing from the purchase")
+
+The acceptance page SHALL:
+- say that the terms have changed
+- link to the terms and the privacy notice
+- have the button _Hyväksy käyttöehdot_
+- have a link to the account page
+- say that a user who has bought Kotivalo Plus and doesn't accept writes to the support address before deleting the account, to get the price of the unused time back, and that the purchase can be withdrawn from on the account page within 14 days of buying, with the whole payment back
+
+Accepting SHALL store the current version and the time, and SHALL take the user to the page they were going to, or to `/`. A user who has accepted the current version and opens `/accept-terms` SHALL be redirected to `/`. A change to the privacy notice alone SHALL NOT ask anyone to accept again.
+
+#### Scenario: An existing user accepts the terms
+- **WHEN** the current terms version is 1, and Annika, who has a name and no accepted version, opens `/properties/new`
+- **THEN** she lands on `/accept-terms`, and after selecting _Hyväksy käyttöehdot_ she lands on `/properties/new`, with the version 1 stored
+
+#### Scenario: Changing the name doesn't accept the terms
+- **WHEN** Annika, who has a name and no accepted version, changes her name to `Anni` on `/account` and then opens `/`
+- **THEN** she lands on `/accept-terms`
+
+#### Scenario: A new version asks again
+- **WHEN** Annika accepted version 1, and the current version is 2, and she opens `/`
+- **THEN** she lands on `/accept-terms`
+
+#### Scenario: The account page stays open without accepting
+- **WHEN** Annika hasn't accepted the current version and opens `/account`
+- **THEN** the account page opens, with _Lataa tiedot_ and _Poista tili_
+
+#### Scenario: A user who has accepted is not asked again
+- **WHEN** Annika has accepted the current version and opens `/accept-terms`
+- **THEN** she is redirected to `/`
+
+#### Scenario: The email address can be changed without accepting
+- **WHEN** Annika hasn't accepted the current version and opens `/account/email`
+- **THEN** the page _Vaihda sähköpostiosoite_ opens, and she isn't sent to `/accept-terms`
+
+#### Scenario: Withdrawing without accepting the new terms
+- **WHEN** Annika has bought Kotivalo Plus today, hasn't accepted the current version, and selects *Peruuta osto* on `/account`
+- **THEN** `/plus/withdraw` opens, she isn't sent to `/accept-terms`, and she can confirm the withdrawal
+
+#### Scenario: The acceptance page tells a buyer how to get the refund
+- **WHEN** Annika, with Finnish as the language, hasn't accepted the current version and opens `/`
+- **THEN** the acceptance page says to write to `tuki@kotivalo.app` before deleting the account to get the price of the unused time back

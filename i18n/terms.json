@@ -2993,7 +2993,7 @@
     "notes": "The Consumer Authority says irtisanoa / säga upp / terminate, and in Swedish also avsluta. Irtisanominen / uppsägning / notice is the ending of a tenancy in the app, so a subscription is päättää / avsluta / end."
   },
   "subscription_renewal": {
-    "definition": "A subscription starting its next period at the same price, with a new payment, unless it has been ended.",
+    "definition": "A subscription starting its next period, with a new payment, unless it has been ended.",
     "fi": {
       "term": "uusiutuminen",
       "match": ["uusiutu\\p{L}*"],

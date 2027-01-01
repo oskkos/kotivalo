@@ -167,7 +167,7 @@ export const privacySv: LegalDocument = {
           ],
           [
             strong('Stripe Payments Europe, Limited'),
-            ' (Irland): betalningar, prenumerationer, kvitton och återbetalningar för Kotivalo Plus. Till tjänsten skickas din e-postadress, ditt språk och din slumpmässiga användarkod när du går till betalningen, och på Stripes sida ger du kortuppgifterna. Stripe behandlar uppgifterna för Kotivalos räkning och som självständig personuppgiftsansvarig när bolaget förhindrar bedrägerier, uppfyller sina lagstadgade skyldigheter och förmedlar betalningen till bankerna. Uppgifter överförs också till USA.',
+            ' (Irland): betalningar, prenumerationer, kvitton och återbetalningar för Kotivalo Plus. Till tjänsten skickas din e-postadress, ditt språk och din slumpmässiga användarkod när du går till betalningen, och din nya e-postadress om du byter adress senare. Kortuppgifterna ger du på Stripes sida. Stripe behandlar uppgifterna för Kotivalos räkning och som självständig personuppgiftsansvarig när bolaget förhindrar bedrägerier, uppfyller sina lagstadgade skyldigheter och förmedlar betalningen till bankerna. Uppgifter överförs också till USA.',
           ],
         ),
         p(

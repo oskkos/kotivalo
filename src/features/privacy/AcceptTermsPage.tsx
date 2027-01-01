@@ -2,7 +2,8 @@
 // (openspec: privacy, "Accepting a new version of the terms"). Shown instead
 // of any other page for those who signed up before the terms existed and
 // for everyone after a new version. The account page stays open, so someone
-// who doesn't accept can still download their data and delete their account.
+// who doesn't accept can still download their data, withdraw from a purchase
+// and delete their account.
 import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
@@ -13,7 +14,9 @@ import { ReasonAlert } from '#/components/ReasonAlert'
 import { clientLog } from '#/lib/client-log'
 import { failureReason } from '#/lib/network-error'
 import type { AlertReason } from '#/lib/reasons'
+import { supportAddress } from '#/lib/support'
 import { m } from '#/paraglide/messages.js'
+import { getLocale } from '#/paraglide/runtime.js'
 import { acceptTerms } from './functions'
 import { LegalLinks } from './LegalLinks'
 
@@ -67,6 +70,9 @@ export function AcceptTermsPage({ from, onAccepted }: Props) {
         <Stack sx={{ gap: 0.5 }}>
           <Typography variant="body2" color="text.secondary">
             {m.accept_terms_decline()}
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            {m.accept_terms_plus({ address: supportAddress(getLocale()) })}
           </Typography>
           <Button
             variant="text"

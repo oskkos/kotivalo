@@ -1,8 +1,9 @@
 import { expect, test, type Page } from '@playwright/test'
 import { checkAccessibility } from './support/axe'
 import { signIn, uniqueEmail, waitForHydration } from './support/sign-in'
+import { buyPlus } from './support/payments'
 import { setAcceptedTermsVersion } from './support/terms'
-import { FINNISH } from './support/language'
+import { ENGLISH, FINNISH } from './support/language'
 
 test.use(FINNISH)
 
@@ -255,7 +256,7 @@ test.describe('The privacy notice', () => {
     ).toBeVisible()
     await expect(
       page.getByText(
-        /^Stripe Payments Europe, Limited \(Irlanti\).*sähköpostiosoitteesi.*Stripen sivulla annat kortin tiedot/,
+        /^Stripe Payments Europe, Limited \(Irlanti\).*sähköpostiosoitteesi.*uusi sähköpostiosoitteesi, jos vaihdat osoitetta.*Kortin tiedot annat Stripen sivulla/,
       ),
     ).toBeVisible()
     await expect(
@@ -600,6 +601,53 @@ test.describe('Accepting a new version of the terms', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Vaihda sähköpostiosoite' }),
     ).toBeVisible()
+  })
+
+  test('The acceptance page tells a buyer how to get the refund', async ({
+    page,
+    request,
+  }) => {
+    const email = uniqueEmail('hyvitys')
+    await signIn(page, email, 'Annika')
+    await setAcceptedTermsVersion(request, email)
+
+    await page.goto('/')
+
+    await expect(page).toHaveURL(/\/accept-terms/)
+    await expect(
+      page.getByText(
+        /kirjoita osoitteeseen tuki@kotivalo\.app, ennen kuin poistat tilisi: .*käyttämättömän ajan hinnan/,
+      ),
+    ).toBeVisible()
+  })
+
+  test.describe('in English', () => {
+    // The payment helpers are in English.
+    test.use(ENGLISH)
+
+    test('Withdrawing without accepting the new terms', async ({
+      page,
+      request,
+    }) => {
+      const email = uniqueEmail('peruutus')
+      await signIn(page, email, 'Annika')
+      await buyPlus(page)
+      await setAcceptedTermsVersion(request, email)
+      await page.goto('/account')
+      await waitForHydration(page)
+
+      await page
+        .getByRole('link', { name: 'Withdraw from the purchase' })
+        .click()
+      await expect(page).toHaveURL(/\/plus\/withdraw$/)
+      await page.getByRole('button', { name: 'Confirm withdrawal' }).click()
+
+      await expect(
+        page.getByRole('heading', {
+          name: 'You have withdrawn from the purchase',
+        }),
+      ).toBeVisible()
+    })
   })
 
   test('A user who has accepted is not asked again', async ({ page }) => {

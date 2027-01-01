@@ -132,7 +132,9 @@ export const termsEn: LegalDocument = {
           ],
           [
             strong('Changes to the terms.'),
-            ' If you don’t accept a new version of the terms of use, you can cancel the contract.',
+            ' If you don’t accept a new version of the terms of use, you can cancel the contract. In that case write to ',
+            support,
+            ' before you delete your account: we end the subscription and refund the price of the unused time.',
           ],
           [
             strong('When unused time is refunded.'),

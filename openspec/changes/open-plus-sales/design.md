@@ -115,7 +115,11 @@ The live key is a restricted one with only the permissions the calls need; the s
 
 The visitor's page asks `plusForSale` through a server function that needs no session. With selling closed again the price goes away, as the buttons do.
 
-### 11. Following the first orders
+### 11. Rejecting new terms (after the review)
+
+Withdrawing is a right the law gives, so `/plus/withdraw` opens without accepting a new version of the terms, as the account pages do. A buyer who cancels because of new terms writes to the support address before deleting the account: deleting ends the subscription without a refund, and refunds of unused time are made by hand. The terms of sale and the acceptance page both say so. The sentences were written after the owner approved the decision, not the wording.
+
+### 12. Following the first orders
 
 Until the first yearly or monthly order has gone through, the owner looks at Stripe's payment emails and, for the first order, at the log: the webhook answered 200, the confirmation was sent, Plus is on. README gets the steps. If something is wrong: `PLUS_SALES` `closed` in a pull request, about 15 minutes to production.
 
@@ -150,7 +154,7 @@ For the owner's review. Swedish and English are translated from the approved Fin
 
 ### Purchase page, payment page and order confirmation: instead of *samaan hintaan*
 
-> Tilaus uusiutuu, kunnes päätät sen. Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta ennen.
+> Tilaus uusiutuu, kunnes päätät sen. Jos hinta muuttuu, kerromme siitä sähköpostilla vähintään kuukautta etukäteen.
 
 ### Terms: *Kotivalo Plussan oston peruuttaminen* (new)
 
