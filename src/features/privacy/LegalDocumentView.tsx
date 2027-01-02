@@ -9,7 +9,7 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { Page } from '#/components/Page'
 import { formatDate } from '#/lib/format'
-import { SELLER, sellerDetails } from '#/lib/seller'
+import { sellerDetails, sellerFrom, type Seller } from '#/lib/seller'
 import { supportAddress } from '#/lib/support'
 import { withdrawalForm } from '#/lib/withdrawal-form'
 import { m } from '#/paraglide/messages.js'
@@ -39,7 +39,7 @@ function BackIcon() {
   )
 }
 
-function Parts({ parts }: { parts: Part[] }) {
+function Parts({ parts, seller }: { parts: Part[]; seller: Seller }) {
   const address = supportAddress(getLocale())
   return parts.map((part, index) => {
     if (typeof part === 'string') {
@@ -61,7 +61,7 @@ function Parts({ parts }: { parts: Part[] }) {
           </Link>
         )
       case 'seller':
-        return sellerDetails(SELLER, getLocale())
+        return sellerDetails(seller, getLocale())
       case 'support':
         return (
           <Link
@@ -76,8 +76,8 @@ function Parts({ parts }: { parts: Part[] }) {
   })
 }
 
-function WithdrawalForm() {
-  const { title, lines } = withdrawalForm(SELLER, getLocale())
+function WithdrawalForm({ seller }: { seller: Seller }) {
+  const { title, lines } = withdrawalForm(seller, getLocale())
   return (
     <Stack
       sx={{
@@ -99,13 +99,13 @@ function WithdrawalForm() {
   )
 }
 
-function Blocks({ blocks }: { blocks: Block[] }) {
+function Blocks({ blocks, seller }: { blocks: Block[]; seller: Seller }) {
   return blocks.map((block, index) => {
     switch (block.kind) {
       case 'paragraph':
         return (
           <Typography key={index}>
-            <Parts parts={block.parts} />
+            <Parts parts={block.parts} seller={seller} />
           </Typography>
         )
       case 'list':
@@ -117,24 +117,30 @@ function Blocks({ blocks }: { blocks: Block[] }) {
           >
             {block.items.map((item, i) => (
               <Typography key={i} component="li">
-                <Parts parts={item} />
+                <Parts parts={item} seller={seller} />
               </Typography>
             ))}
           </Box>
         )
       case 'withdrawal-form':
-        return <WithdrawalForm key={index} />
+        return <WithdrawalForm key={index} seller={seller} />
     }
   })
 }
 
-interface Props {
-  kind: LegalKind
+type Props = {
   /** Where the reader came from (`?from=`); only a path in this app counts. */
   from?: string | undefined
-}
+} & (
+  | { kind: Extract<LegalKind, 'privacy'> }
+  /** The terms of sale name the seller. */
+  | { kind: Extract<LegalKind, 'terms'>; seller: Seller }
+)
 
-export function LegalDocumentView({ kind, from }: Props) {
+export function LegalDocumentView(props: Props) {
+  const { kind, from } = props
+  // The privacy notice has no part for the seller.
+  const seller = props.kind === 'terms' ? props.seller : sellerFrom({})
   const doc = legalDocument(kind, getLocale())
   const back = backTarget(from)
   return (
@@ -168,7 +174,7 @@ export function LegalDocumentView({ kind, from }: Props) {
               })}
         </Typography>
         <Typography>
-          <Parts parts={doc.intro} />
+          <Parts parts={doc.intro} seller={seller} />
         </Typography>
         {doc.sections.map((section) => (
           <Stack
@@ -180,7 +186,7 @@ export function LegalDocumentView({ kind, from }: Props) {
             <Typography variant="h3" component="h2" sx={{ fontSize: 18 }}>
               {section.heading}
             </Typography>
-            <Blocks blocks={section.blocks} />
+            <Blocks blocks={section.blocks} seller={seller} />
           </Stack>
         ))}
       </Stack>

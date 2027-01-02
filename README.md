@@ -274,7 +274,16 @@ Kotivalo Plus is bought through Stripe Checkout and managed in Stripe's customer
 
 No purchase is made with a real card to try the live account: Stripe's services agreement prohibits testing in live mode with real payment method details (Stripe's testing documentation, read 2027-01-01). Paying, the customer portal and the refund are tried in the sandbox, with a restricted key that has the same permissions, and the first real order is followed by hand ("Following the first orders").
 
-`STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required in production and on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive, so in production). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` checks production’s settings: `PAYMENTS` `stripe` needs Stripe’s secrets and the product, and `PLUS_SALES` `open` also the privacy notice naming Stripe, the terms having the terms of sale, and the seller's address and phone number (`src/lib/seller.ts`).
+`STRIPE_PRODUCT_ID` is the Stripe product the prices belong to; the amounts themselves are in `src/lib/plus-price.ts`. The secrets are `STRIPE_SECRET_KEY` (required in production and on staging) and `STRIPE_WEBHOOK_SECRET` (only where webhooks arrive, so in production). A live key (`sk_live_`, `rk_live_`) is refused outside production, and a test key in it; the error names the variable, never the value. `src/wrangler-config.test.ts` checks production’s settings: `PAYMENTS` `stripe` needs Stripe’s secrets and the product, and `PLUS_SALES` `open` also the privacy notice naming Stripe, the terms having the terms of sale, and the seller's address and phone number.
+
+The seller's address and phone number are the Worker secrets `SELLER_ADDRESS` and `SELLER_PHONE` in production (`src/lib/seller.ts`). They are public on the purchase page, in the terms and in the order confirmation, but this repository is public too, and an address in it would stay in its history. To change one, set it again; it shows at once, with no deploy:
+
+```sh
+pnpm exec wrangler secret put SELLER_ADDRESS --env production
+pnpm exec wrangler secret put SELLER_PHONE --env production
+```
+
+Local runs and staging have made-up ones in `wrangler.jsonc`; the demo has none.
 
 ### Setting up Stripe's test mode (once)
 

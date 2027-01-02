@@ -1,5 +1,6 @@
 import { env, waitUntil } from 'cloudflare:workers'
 import { getRequest } from '@tanstack/react-start/server'
+import { sellerFrom, type Seller } from '#/lib/seller'
 import type { Ai } from '#/server/ai/ai'
 import type { Auth } from '#/server/auth/auth'
 import type { Billing } from '#/server/billing/billing'
@@ -58,6 +59,8 @@ export interface RequestContext {
    * Managing, withdrawing and the provider's events ask `billing`, not this.
    */
   readonly plusForSale: boolean
+  /** Who sells Kotivalo Plus, with this deployment's address and phone number. */
+  readonly seller: Seller
   /**
    * The AI provider, created on first use; `undefined` when AI is off
    * (`AI_PROVIDER` is `off`). See src/server/ai/ai.ts.
@@ -135,6 +138,7 @@ export function getRequestContext(): RequestContext {
       })
       return open && this.billing !== undefined
     },
+    seller: sellerFrom(env),
     get ai() {
       ai ??= {
         provider: createAi(

@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import { startPlusPurchase } from './functions'
+import { sellerFrom } from '#/lib/seller'
 import { PurchasePage } from './PurchasePage'
 
 // The tests' language is English.
@@ -37,7 +38,7 @@ describe("The seller's details", () => {
 
 describe('The purchase page', () => {
   test('the terms of sale and the liability for defects are above the button', () => {
-    render(<PurchasePage onBack={vi.fn()} />)
+    render(<PurchasePage onBack={vi.fn()} seller={sellerFrom({})} />)
 
     const link = screen.getByRole('link', {
       name: 'Terms of sale of Kotivalo Plus',
@@ -54,7 +55,7 @@ describe('The purchase page', () => {
 
   test('the reason is tied to the checkbox for a screen reader', async () => {
     const user = userEvent.setup()
-    render(<PurchasePage onBack={vi.fn()} />)
+    render(<PurchasePage onBack={vi.fn()} seller={sellerFrom({})} />)
     const checkbox = screen.getByRole('checkbox', {
       name: 'I have read and accept the terms of use',
     })

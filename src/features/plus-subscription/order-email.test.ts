@@ -21,6 +21,7 @@ describe('The order confirmation', () => {
         amount: 4900,
         startedAt: new Date('2027-01-10T12:00:00Z'),
         renewsAt: new Date('2028-01-10T12:00:00Z'),
+        seller: complete,
       })
 
       const text = email.text.replaceAll('\u00a0', ' ')

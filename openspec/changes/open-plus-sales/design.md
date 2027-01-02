@@ -75,7 +75,9 @@ The terms are content (`features/privacy/content/terms.*.ts`). A section gets an
 - The order confirmation takes the same two sections from the content and renders them as text: links as the text and the address, the support address as text. What the buyer accepted and what the email has can't differ.
 - The form's lines come today from messages and are filled in by the email. They move to `src/lib/withdrawal-form.ts`, and a new block kind shows them, unfilled except the seller and the service, on `/terms`. The email leaves that block out and keeps its own, filled-in form at the end.
 
-The seller's details in the terms come from `SELLER` through a part kind of their own, as the support address does, so that the address and the phone number are in one place.
+The seller's details in the terms come through a part kind of their own, as the support address does, so that the address and the phone number are in one place.
+
+That place is the deployment, not the code (decided on 2027-01-02): the repository is public, and an address committed to it stays in its history after it has changed. Production has them as the Worker secrets `SELLER_ADDRESS` and `SELLER_PHONE`, on the required list, so a deploy without them fails. They aren't secret: the purchase page, the public terms and the order confirmation show them. Local runs and staging have made-up ones, and the demo has none. The context's `seller` reads them, and the routes of `/plus` and `/terms` get them with `getSeller`.
 
 The instructions follow annex I of the decree word for word, in its formal address, as the form does. Using the model is optional, but the model is known to be enough. Item 3 (the online function) points to *Peruuta osto* on the account page. Item 6 (paying for the time used) is left out, because everything is refunded.
 

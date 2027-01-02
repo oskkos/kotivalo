@@ -10,7 +10,7 @@ export type Part =
   | { kind: 'link'; href: string; text: string }
   /** The support address of the reader's language, as a mailto: link. */
   | { kind: 'support' }
-  /** The seller's details from `SELLER`, without the support address. */
+  /** The seller's details (lib/seller.ts), without the support address. */
   | { kind: 'seller' }
 
 export type Block =
