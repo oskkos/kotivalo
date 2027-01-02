@@ -42,7 +42,7 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 - [x] 6.1 Groups 1–5 pushed with CI green; the `pr-review` skill, its findings fixed.
 - [x] 6.2 The owner has the live Stripe account set up, and both production secrets set.
-- [ ] 6.3 The connecting pull request (`PAYMENTS` `stripe`, `STRIPE_PRODUCT_ID`, the secrets required, `PLUS_SALES` `closed`) is merged, and an event sent from Stripe's Dashboard is answered 200.
+- [x] 6.3 The connecting pull request (`PAYMENTS` `stripe`, `STRIPE_PRODUCT_ID`, the secrets required, `PLUS_SALES` `closed`) is merged, and an event sent from Stripe's Dashboard is answered 200.
 - [ ] 6.4 The owner has run `pnpm stripe:check` with the live key and looked at the payment page in three languages, and on a phone with Apple Pay and Google Pay. What it showed is written in design.md.
 - [ ] 6.5 The owner has sent the texts and the order path to the KKV with the questions in design.md, and the answer, or the decision to open without it, is written in design.md. Text changes from it are made in all three languages and in the specs.
 - [ ] 6.6 The owner has registered for VAT on purchases and has the bookkeeping sheet ready (#183).
