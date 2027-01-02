@@ -96,9 +96,8 @@ describe('The order confirmation email', () => {
     expect(text).not.toContain('samaan hintaan')
   })
 
-  test.each(['fi', 'sv', 'en'] as const)(
-    'The confirmation has the terms of sale as text (%s)',
-    (locale) => {
+  test('The confirmation has the terms of sale as text', () => {
+    for (const locale of ['fi', 'sv', 'en'] as const) {
       const text = confirmation(locale, complete)
       const sections = legalDocument('terms', locale).sections.filter(
         ({ id }) => id !== undefined,
@@ -127,8 +126,8 @@ describe('The order confirmation email', () => {
       expect(text).toContain(
         `3675431-4, ${complete.address}, ${complete.phone}, ${supportAddress(locale)}`,
       )
-    },
-  )
+    }
+  })
 
   test('The confirmation has one withdrawal form', () => {
     const text = confirmation('fi', complete)
