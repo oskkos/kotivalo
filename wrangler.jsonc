@@ -170,12 +170,12 @@
         // every device's push reminders off.
         "PUSH_TRANSPORT": "webpush",
         "VAPID_PUBLIC_KEY": "BBj3Ks4p7TCgB1QOw4nUi6HdoxyEPI27VS2tjVSgiSnVAk_IQt8fOkHtSjuoGv9_74rImX3QPeQ2T-dkEfX0ePU",
-        // Stripe is connected, in live mode, but nothing is sold until the
-        // terms of sale, the privacy notice and the seller's details are in
-        // place (wrangler-config.test.ts checks it).
+        // Kotivalo Plus is sold, in Stripe's live mode. To stop selling, set
+        // PLUS_SALES to "closed" and leave PAYMENTS as it is (README,
+        // "Payments").
         "PAYMENTS": "stripe",
         "STRIPE_PRODUCT_ID": "prod_Vv43w7KTKlCSmX",
-        "PLUS_SALES": "closed",
+        "PLUS_SALES": "open",
         // Receipt reading with Mistral OCR on the EU endpoint; "off" turns
         // every AI service off (README, "Receipt reading").
         "AI_PROVIDER": "mistral",
