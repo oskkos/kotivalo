@@ -24,7 +24,7 @@ import {
   type PlusInterval,
 } from '#/lib/plus-price'
 import { reasonText } from '#/lib/reasons'
-import { SELLER, type Seller } from '#/lib/seller'
+import type { Seller } from '#/lib/seller'
 import { m } from '#/paraglide/messages.js'
 import { roles } from '#/theme/roles'
 import { radii } from '#/theme/tokens'
@@ -77,8 +77,8 @@ function PriceChoice(props: {
   )
 }
 
-export function PurchasePage(props: { onBack: () => void; seller?: Seller }) {
-  const { seller = SELLER } = props
+export function PurchasePage(props: { onBack: () => void; seller: Seller }) {
+  const { seller } = props
   const [interval, setInterval] = useState<PlusInterval>('year')
   const [accepted, setAccepted] = useState(false)
   const [refused, setRefused] = useState(false)

@@ -1,7 +1,9 @@
 // Who sells Kotivalo Plus (openspec: plus-subscription, "The seller's
-// details"). The purchase page and the order confirmation show these, and
-// selling can't open in production while the address or the phone number is
-// missing (src/wrangler-config.test.ts).
+// details"). The purchase page, the terms of sale and the order confirmation
+// show these. The repository is public, so the address and the phone number
+// are not in it: they come from the deployment's settings SELLER_ADDRESS and
+// SELLER_PHONE, through the request context's `seller`. Selling can't open in
+// production without them (src/wrangler-config.test.ts).
 import { m } from '#/paraglide/messages.js'
 import type { Locale } from '#/paraglide/runtime.js'
 
@@ -13,11 +15,23 @@ export interface Seller {
   phone: string | null
 }
 
-export const SELLER: Seller = {
+/** What is the same in every deployment. */
+export const SELLER = {
   name: 'Oskari Kosonen',
   businessId: '3675431-4',
-  address: null,
-  phone: null,
+} as const
+
+/** The seller with the deployment's details; an empty one is not given. */
+export function sellerFrom(settings: {
+  SELLER_ADDRESS?: string | undefined
+  SELLER_PHONE?: string | undefined
+}): Seller {
+  const given = (value = '') => value.trim() || null
+  return {
+    ...SELLER,
+    address: given(settings.SELLER_ADDRESS),
+    phone: given(settings.SELLER_PHONE),
+  }
 }
 
 /**

@@ -25,6 +25,7 @@ export const Route = createFileRoute('/api/stripe/webhook')({
           subscriptions: billingRepository(context.db),
           users: userRepository(context.db),
           sendEmail: context.sendEmail,
+          seller: context.seller,
           log: context.log,
           appUrl: new URL(request.url).origin,
           now: () => new Date(),

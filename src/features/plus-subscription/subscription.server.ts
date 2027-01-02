@@ -10,6 +10,7 @@ import { m } from '#/paraglide/messages.js'
 import { baseLocale, isLocale, type Locale } from '#/paraglide/runtime.js'
 import { BillingError, type Billing } from '#/server/billing/billing'
 import type { SendEmail } from '#/server/email/email'
+import type { Seller } from '#/lib/seller'
 import type { Logger } from '#/server/log/log'
 import type { LimitRule } from '#/server/platform/limits.server'
 import type {
@@ -26,6 +27,8 @@ export interface SyncDeps {
   subscriptions: BillingRepository
   users: Pick<UserRepository, 'accountFor'>
   sendEmail: SendEmail
+  /** Named in the order confirmation. */
+  seller: Seller
   log: Logger
   /** The app's origin. */
   appUrl: string
@@ -186,6 +189,7 @@ async function confirmOrder(
         to: account.email,
         locale: isLocale(account.locale) ? account.locale : baseLocale,
         appUrl: deps.appUrl,
+        seller: deps.seller,
         subscriptionId: row.subscriptionId,
         interval: row.interval,
         amount: row.amount,

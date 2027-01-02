@@ -7,7 +7,7 @@
 import { addDays, isoDateInFinland } from '#/lib/dates'
 import { formatDate, formatDay } from '#/lib/format'
 import type { PlusInterval } from '#/lib/plus-price'
-import { SELLER, type Seller } from '#/lib/seller'
+import type { Seller } from '#/lib/seller'
 import { supportAddress } from '#/lib/support'
 import { withdrawalForm } from '#/lib/withdrawal-form'
 import { m } from '#/paraglide/messages.js'
@@ -31,9 +31,9 @@ export function orderConfirmationEmail(options: {
   amount: number
   startedAt: Date
   renewsAt: Date
-  seller?: Seller
+  seller: Seller
 }): EmailMessage {
-  const { locale, appUrl, seller = SELLER } = options
+  const { locale, appUrl, seller } = options
   const address = supportAddress(locale)
   const lastDay = addDays(
     isoDateInFinland(options.startedAt),

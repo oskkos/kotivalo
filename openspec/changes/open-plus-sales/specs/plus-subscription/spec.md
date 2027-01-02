@@ -225,3 +225,22 @@ A renewal SHALL NOT send it again. When sending fails, it SHALL be tried again w
 #### Scenario: The confirmation has one withdrawal form
 - **WHEN** the order confirmation of a purchase made on `2027-02-10` is made in Finnish
 - **THEN** it has the withdrawal form once, with the order date `10.2.2027`
+
+### Requirement: The seller's details
+The purchase page and the order confirmation SHALL name the seller of Kotivalo Plus: the name `Oskari Kosonen`, the business ID `3675431-4`, the postal address, the phone number, and the support address in the reader's language. With them both SHALL say that a dispute can be taken to the Consumer Disputes Board (*kuluttajariitalautakunta*), with its address `www.kuluttajariita.fi`. The terms of sale SHALL name the same seller ("The terms of sale"). The address and the phone number SHALL come from the deployment's settings, and production's SHALL NOT be in the public repository. An address or a phone number that hasn't been given SHALL be left out, without an empty line or a placeholder; selling can't open in production then ("Where Kotivalo Plus is sold").
+
+#### Scenario: The purchase page names the seller
+- **WHEN** Annika, without Plus and with Finnish as her language, opens `/plus`
+- **THEN** the page names `Oskari Kosonen`, `3675431-4` and `tuki@kotivalo.app` as the seller, and says that a dispute can be taken to the Consumer Disputes Board at `www.kuluttajariita.fi`
+
+#### Scenario: The seller's address and phone number are shown
+- **WHEN** the seller has the address `Esimerkkikatu 1, 00100 Helsinki` and the phone number `+358 40 000 0000`, and the purchase page is shown
+- **THEN** both are on the page with the name and the business ID
+
+#### Scenario: A missing phone number leaves no gap
+- **WHEN** the seller has no phone number, and the order confirmation is made
+- **THEN** the confirmation has no line or label for a phone number
+
+#### Scenario: The seller's address and phone number aren't in the repository
+- **WHEN** production's settings in the repository are read
+- **THEN** they have no address and no phone number of the seller, only the names of the two secrets that hold them

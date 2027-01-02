@@ -74,6 +74,12 @@
     // With "closed" and a provider, subscribers still manage, end and
     // withdraw.
     "PLUS_SALES": "open",
+    // The seller's address and phone number on the purchase page, in the terms
+    // of sale and in the order confirmation (src/lib/seller.ts). Made up here
+    // and on staging; the real ones are secrets in production, only to keep
+    // them out of this public repository.
+    "SELLER_ADDRESS": "Esimerkkikatu 1, 00100 Helsinki",
+    "SELLER_PHONE": "+358 40 000 0000",
     // AI features (platform/ai.server.ts; openspec: ai-services): "capture"
     // answers with fixed readings and sends nothing (local runs, tests and
     // CI), "mistral" reads with Mistral's EU endpoint, "off" offers no AI.
@@ -118,6 +124,8 @@
           "BETTER_AUTH_SECRET",
           "MISTRAL_API_KEY",
           "RESEND_API_KEY",
+          "SELLER_ADDRESS",
+          "SELLER_PHONE",
           "STRIPE_SECRET_KEY",
           "STRIPE_WEBHOOK_SECRET",
           "VAPID_PRIVATE_KEY",
@@ -236,6 +244,8 @@
         "PAYMENTS": "stripe",
         "STRIPE_PRODUCT_ID": "prod_VrfM0JcrECKUfZ",
         "PLUS_SALES": "open",
+        "SELLER_ADDRESS": "Esimerkkikatu 1, 00100 Helsinki",
+        "SELLER_PHONE": "+358 40 000 0000",
         // Real readings, so a phone can try them before production.
         "AI_PROVIDER": "mistral",
         "INDEX_SOURCE": "statfin",
@@ -299,6 +309,9 @@
         "PAYMENTS": "off",
         "STRIPE_PRODUCT_ID": "",
         "PLUS_SALES": "closed",
+        // Nothing is sold here, so no details.
+        "SELLER_ADDRESS": "",
+        "SELLER_PHONE": "",
         // Stored readings are shown; there is no AI provider.
         "AI_PROVIDER": "stored",
         "INDEX_SOURCE": "fixed",

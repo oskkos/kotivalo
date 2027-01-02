@@ -39,6 +39,7 @@ async function subscriptionDeps(): Promise<SubscriptionDeps> {
     plans: planRepository(context.db),
     users: userRepository(context.db),
     sendEmail: context.sendEmail,
+    seller: context.seller,
     log: context.log,
     consumeLimit: (key, rule) => consumeLimit(context.db, key, rule),
     appUrl: new URL(getRequest().url).origin,
@@ -59,6 +60,14 @@ export const isPlusForSale = createServerFn({ method: 'GET' }).handler(() => {
   const { billing, plusForSale } = getRequestContext()
   return billing !== undefined && plusForSale
 })
+
+/**
+ * Who sells Plus, for the purchase page and the terms of sale: public, as the
+ * terms are read without signing in.
+ */
+export const getSeller = createServerFn({ method: 'GET' }).handler(
+  () => getRequestContext().seller,
+)
 
 /** Starts a purchase: the address of the payment page, or why not. */
 export const startPlusPurchase = createServerFn({ method: 'POST' })

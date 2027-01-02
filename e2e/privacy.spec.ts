@@ -417,7 +417,9 @@ test.describe('The terms of sale', () => {
     await page.goto('/terms')
 
     const terms = section(page, 'Kotivalo Plussan myyntiehdot')
-    await expect(terms).toContainText('Oskari Kosonen, Y-tunnus 3675431-4')
+    await expect(terms).toContainText(
+      'Oskari Kosonen, Y-tunnus 3675431-4, Esimerkkikatu 1, 00100 Helsinki, +358 40 000 0000',
+    )
     await expect(terms).toContainText(
       'palvelin-, tekoäly-, sähköposti- tai maksupalvelun hinnat taikka arvonlisävero',
     )
@@ -438,7 +440,7 @@ test.describe('The terms of sale', () => {
       withdrawal.getByRole('heading', { name: 'Peruuttamislomake' }),
     ).toBeVisible()
     await expect(withdrawal).toContainText(
-      'Vastaanottaja: Oskari Kosonen, tuki@kotivalo.app',
+      'Vastaanottaja: Oskari Kosonen, Esimerkkikatu 1, 00100 Helsinki, tuki@kotivalo.app',
     )
     await expect(
       withdrawal.getByText('Tilauspäivä (*)/Vastaanottopäivä (*):', {

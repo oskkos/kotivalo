@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import ts from 'typescript'
 import { describe, expect, test } from 'vitest'
-import { SELLER, type Seller } from './lib/seller'
 
 interface Observability {
   issues?: { enabled?: boolean }
@@ -52,7 +51,6 @@ interface ProductionSetup {
   /** The Finnish privacy notice and terms of use, as their source. */
   privacy: string
   terms: string
-  seller: Pick<Seller, 'address' | 'phone'>
 }
 
 /**
@@ -62,7 +60,7 @@ interface ProductionSetup {
  * setting.
  */
 function missingForProduction(setup: ProductionSetup): string[] {
-  const { vars, secrets, privacy, terms, seller } = setup
+  const { vars, secrets, privacy, terms } = setup
   const missing: string[] = []
   const selling = vars.PLUS_SALES !== 'closed'
   if (selling && vars.PLUS_SALES !== 'open') {
@@ -90,10 +88,11 @@ function missingForProduction(setup: ProductionSetup): string[] {
     if (!/heading: '[^']*[Mm]yyntiehdot/.test(terms)) {
       missing.push('the terms of sale')
     }
-    if (!seller.address) {
+    // Secrets, so a deploy fails without them and they aren't in the repository.
+    if (!secrets.includes('SELLER_ADDRESS')) {
       missing.push("the seller's address")
     }
-    if (!seller.phone) {
+    if (!secrets.includes('SELLER_PHONE')) {
       missing.push("the seller's phone number")
     }
   }
@@ -319,7 +318,6 @@ describe('Where Kotivalo Plus is sold', () => {
         secrets: secrets?.required ?? [],
         privacy: read('src/features/privacy/content/privacy.fi.ts'),
         terms: read('src/features/privacy/content/terms.fi.ts'),
-        seller: SELLER,
       }),
     ).toEqual([])
   })
@@ -331,10 +329,14 @@ describe('Where Kotivalo Plus is sold', () => {
       PLUS_SALES: 'open',
       STRIPE_PRODUCT_ID: 'prod_Fixture1',
     },
-    secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET'],
+    secrets: [
+      'SELLER_ADDRESS',
+      'SELLER_PHONE',
+      'STRIPE_SECRET_KEY',
+      'STRIPE_WEBHOOK_SECRET',
+    ],
     privacy: 'Maksut hoitaa Stripe.',
     terms: "heading: 'Kotivalo Plussan myyntiehdot'",
-    seller: { address: 'Esimerkkikatu 1', phone: '+358 40 000 0000' },
   }
 
   test('The provider can be connected before selling opens', () => {
@@ -349,16 +351,16 @@ describe('Where Kotivalo Plus is sold', () => {
   })
 
   test("Selling can't open in production without the seller's details", () => {
-    const seller = { ...ready.seller, phone: null }
-    expect(missingForProduction({ ...ready, seller })).toEqual([
-      "the seller's phone number",
-    ])
-    expect(
+    const without = (...names: string[]) =>
       missingForProduction({
         ...ready,
-        seller: { address: '', phone: null },
-      }),
-    ).toEqual(["the seller's address", "the seller's phone number"])
+        secrets: ready.secrets.filter((name) => !names.includes(name)),
+      })
+    expect(without('SELLER_PHONE')).toEqual(["the seller's phone number"])
+    expect(without('SELLER_ADDRESS', 'SELLER_PHONE')).toEqual([
+      "the seller's address",
+      "the seller's phone number",
+    ])
   })
 
   test('opening asks for the legal texts', () => {
@@ -374,7 +376,7 @@ describe('Where Kotivalo Plus is sold', () => {
       missingForProduction({
         ...ready,
         vars: { ...ready.vars, STRIPE_PRODUCT_ID: '' },
-        secrets: [],
+        secrets: ['SELLER_ADDRESS', 'SELLER_PHONE'],
       }),
     ).toEqual([
       'the secret STRIPE_SECRET_KEY',
@@ -426,6 +428,17 @@ describe('Where Kotivalo Plus is sold', () => {
       expect(vars).not.toHaveProperty('STRIPE_SECRET_KEY')
       expect(vars).not.toHaveProperty('STRIPE_WEBHOOK_SECRET')
     }
+  })
+})
+
+describe("The seller's details", () => {
+  test("The seller's address and phone number aren't in the repository", () => {
+    const { production } = wranglerConfig().env
+    expect(production.vars).not.toHaveProperty('SELLER_ADDRESS')
+    expect(production.vars).not.toHaveProperty('SELLER_PHONE')
+    expect(production.secrets?.required).toEqual(
+      expect.arrayContaining(['SELLER_ADDRESS', 'SELLER_PHONE']),
+    )
   })
 })
 

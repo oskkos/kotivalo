@@ -46,11 +46,11 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 - [x] 6.4 The owner has run `pnpm stripe:check` with the live key and looked at the payment page in three languages, and on a phone with Apple Pay and Google Pay. What it showed is written in design.md.
 - [ ] 6.5 The owner has sent the texts and the order path to the KKV with the questions in design.md, and the answer, or the decision to open without it, is written in design.md. Text changes from it are made in all three languages and in the specs.
 - [ ] 6.6 The owner has registered for VAT on purchases and has the bookkeeping sheet ready (#183).
-- [ ] 6.7 The owner has given the seller's address and phone number.
+- [x] 6.7 The owner has given the seller's address and phone number: they go in production's secrets, not in the repository (design decision on the seller's details).
 
 ## 7. Opening
 
-- [ ] 7.1 Rebase on `develop`. `SELLER` gets the address and the phone number. Look at `/plus`, `/terms` and the order confirmation with them.
+- [ ] 7.1 Rebase on `develop`. The owner has set `SELLER_ADDRESS` and `SELLER_PHONE` as production's secrets. Look at `/plus`, `/terms` and the order confirmation with them.
 - [ ] 7.2 `PLUS_SALES` `open` in production; `src/wrangler-config.test.ts`: "Selling is open in production" in place of "Selling is closed in production".
 - [ ] 7.3 The entry `buy-plus` on top of `ENTRIES`, for everyone and with the guide page `kotivalo-plussan-ostaminen`, its messages in three languages (Finnish as approved in the proposal) and its line in `texts.ts`. `pnpm news:check`.
 - [ ] 7.4 `TERMS_DATE` and `PRIVACY_DATE` to the day of the merge.

@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers'
 import { beforeEach, describe, expect, test } from 'vitest'
 import { userRepository } from '#/features/authentication/user.repository.server'
 import { planRepository } from '#/features/plus/plan.repository.server'
+import { sellerFrom } from '#/lib/seller'
 import { EmailError } from '#/server/email/email'
 import {
   changeFakeSubscription,
@@ -65,6 +66,7 @@ beforeEach(async () => {
     plans,
     users: userRepository(db),
     sendEmail: createCaptureSender(),
+    seller: sellerFrom(env),
     log: capture.log,
     consumeLimit: (key, rule) => consumeLimit(db, key, rule),
     appUrl: 'https://app.test',
@@ -410,6 +412,8 @@ describe('The order confirmation email', () => {
     await deliver()
 
     expect(orderEmails()).toHaveLength(1)
+    // With this deployment's details of the seller.
+    expect(orderEmails()[0]?.text).toContain(env.SELLER_ADDRESS)
   })
 
   test('A failed confirmation is sent later', async () => {
