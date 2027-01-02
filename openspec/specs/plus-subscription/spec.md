@@ -1,14 +1,14 @@
 # plus-subscription Specification
 
 ## Purpose
-Buying Kotivalo Plus by the year or the month, managing and ending the subscription, and withdrawing from the purchase within 14 days for a full refund. The payment provider takes the payment and keeps the card details; Plus follows the subscription as the provider reports it. Selling is closed in production until the terms of sale and the privacy notice are in place.
+Buying Kotivalo Plus by the year or the month, managing and ending the subscription, and withdrawing from the purchase within 14 days for a full refund. The payment provider takes the payment and keeps the card details; Plus follows the subscription as the provider reports it. Selling is open in production, with the terms of sale as part of the terms of use.
 ## Requirements
 ### Requirement: Where Kotivalo Plus is sold
 Two settings of the deployment SHALL decide what is possible:
-- `PAYMENTS` picks the payment provider: `stripe` (staging, in Stripe's test mode), `fake` (local runs and tests, no network) or `off` (no provider).
+- `PAYMENTS` picks the payment provider: `stripe` (production, and staging in Stripe's test mode), `fake` (local runs and tests, no network) or `off` (no provider).
 - `PLUS_SALES` says whether new purchases can be started: `open` or `closed`.
 
-Buying Kotivalo Plus SHALL be possible only when `PLUS_SALES` is `open` and `PAYMENTS` isn't `off`. In production `PLUS_SALES` SHALL be `closed` until the terms of use have the terms of sale, the privacy notice names Stripe, the seller's address and phone number are given ("The seller's details"), and the provider's secrets and product are set.
+Buying Kotivalo Plus SHALL be possible only when `PLUS_SALES` is `open` and `PAYMENTS` isn't `off`. In production `PLUS_SALES` SHALL be `open`. It can be `open` only while the terms of use have the terms of sale ("The terms of sale"), the privacy notice names Stripe, the seller's address and phone number are given ("The seller's details"), and the provider's secrets and product are set.
 
 While nothing can be bought:
 - no page SHALL offer buying
@@ -24,9 +24,9 @@ While `PAYMENTS` is `off`, in addition:
 
 A live key SHALL be refused outside production, and a test key in production.
 
-#### Scenario: Selling is closed in production
+#### Scenario: Selling is open in production
 - **WHEN** the production settings are read
-- **THEN** `PLUS_SALES` is `closed`
+- **THEN** `PAYMENTS` is `stripe`, `PLUS_SALES` is `open`, and the check of the settings finds nothing missing
 
 #### Scenario: Selling can't open in production without the seller's details
 - **WHEN** production's settings have `PAYMENTS` `stripe` with its secrets and product and `PLUS_SALES` `open`, the legal texts are in place, and the seller has no phone number
@@ -77,9 +77,10 @@ A signed-in user without Plus SHALL have a purchase page at `/plus`, the same fo
 - the heading *Kotivalo Plus* and one line under it
 - seven benefits, each a bold title with a line of explanation: no flat limit; reminders; reading receipts and charge invoices, a photo or PDF filling in an expense's amount, date and category, and a charge invoice suggesting the changes to the flat's charges, with the limit of 20 pages a day ("The daily AI allowance"); rent invoices with a reference number and a barcode; answers to one's own tax questions from the Tax Administration's guidance, with the limit of 10 questions a day ("The daily limit of tax questions"); one Plus covering all of a flat's owners, with the change history and change notifications; the statistics and 5 GB of storage
 - the price as two choices: *Vuosi* 4900 cents, selected at first, with what it saves against twelve months (980 cents), and *Kuukausi* 490 cents
-- that the subscription renews at the same price until it is ended, that it can be ended at any time on the account page, and that the purchase can be withdrawn within 14 days with a full refund
+- that the subscription renews until it is ended, that a change of its price is told by email at least a month ahead, that it can be ended at any time on the account page, and that the purchase can be withdrawn within 14 days with a full refund
 - how it is paid: by card, also with Apple Pay or Google Pay, on the payment provider's page, and that Kotivalo doesn't see the card's details
 - a checkbox for having read and accepting the terms of use, not ticked at first, with a link to them
+- that the terms of use have the terms of sale, the withdrawal instructions and the withdrawal form, with a link to `/terms#myyntiehdot`, and that the statutory liability for defects applies to Kotivalo Plus
 - the button *Hanki Kotivalo Plus*
 - the seller ("The seller's details")
 
@@ -130,6 +131,18 @@ The page SHALL be reached from the *Kotivalo Plus* card of a user without Plus, 
 #### Scenario: A start without accepting the terms is refused
 - **WHEN** Annika sends the start of a yearly purchase to the server without saying that she accepts the terms
 - **THEN** it is refused, and no payment page is opened
+
+#### Scenario: The purchase page tells how a price change is told
+- **WHEN** Annika, without Plus, opens `/plus`
+- **THEN** the page says above the button that a change of the price is told by email at least a month ahead, and doesn't say that the subscription renews at the same price
+
+#### Scenario: The purchase page leads to the terms of sale
+- **WHEN** Annika, without Plus and with Finnish as her language, opens `/plus` and selects the link to the terms of sale
+- **THEN** `/terms` opens at the heading *Kotivalo Plussan myyntiehdot*, and its back link returns to `/plus`
+
+#### Scenario: The liability for defects is told before the order
+- **WHEN** Annika, without Plus and with Finnish as her language, opens `/plus`
+- **THEN** the page says above the button *Hanki Kotivalo Plus* that the statutory liability for defects (*lakisääteinen virhevastuu*) applies to Kotivalo Plus
 
 ### Requirement: Paying for Kotivalo Plus
 *Hanki Kotivalo Plus*, once the terms are accepted ("The purchase page"), SHALL open the payment provider's own payment page in the user's language, for the chosen price. Kotivalo SHALL NOT ask for, receive or store card details. The payment page SHALL state by its order button that ordering obliges to pay, the price, the renewal and the 14-day withdrawal.
@@ -251,11 +264,12 @@ While the payment is still being confirmed, the page SHALL say so instead and of
 ### Requirement: The order confirmation email
 When a user's subscription starts, Kotivalo SHALL email them an order confirmation once, in the account's language. It SHALL state:
 - what was bought, the price and the interval, and the date it started and next renews
-- that it renews until ended, and how to end it
+- that it renews until ended, that a change of its price is told by email at least a month ahead, and how to end it
 - the right to withdraw within 14 days with a full refund, the last day of the 14, and how to use it: in the app, or with a message to the support address, for which the withdrawal form can be used
 - what Kotivalo Plus includes
 - the seller's details ("The seller's details")
 - that a dispute can be taken to the Consumer Disputes Board (*kuluttajariitalautakunta*), with its address `www.kuluttajariita.fi`
+- the terms of sale and the withdrawal instructions as text, the same as on `/terms` in the account's language when the email is made ("The terms of sale")
 - a link to the terms of use
 - the withdrawal form as text, with the seller, the service and the order's date filled in
 
@@ -280,6 +294,18 @@ A renewal SHALL NOT send it again. When sending fails, it SHALL be tried again w
 #### Scenario: The confirmation has what the law asks for
 - **WHEN** Annika, with Finnish as her language, buys a year of Plus on `2027-02-10`, and the seller has an address and a phone number
 - **THEN** the confirmation has the seller's name, business ID, address, phone number and `tuki@kotivalo.app`, the last day to withdraw `24.2.2027`, `www.kuluttajariita.fi`, what Plus includes, and the withdrawal form with the order date `10.2.2027`
+
+#### Scenario: No promise of an unchanging price
+- **WHEN** the order confirmation is made in Finnish
+- **THEN** it says that a change of the price is told by email at least a month ahead, and doesn't say that the subscription renews at the same price
+
+#### Scenario: The confirmation has the terms of sale as text
+- **WHEN** Annika, with Finnish as her language, buys a year of Plus
+- **THEN** the confirmation has, as text and not only as a link, *Kotivalo Plussan myyntiehdot* with the statutory liability for defects, and the withdrawal instructions, with the same words as `/terms`
+
+#### Scenario: The confirmation has one withdrawal form
+- **WHEN** the order confirmation of a purchase made on `2027-02-10` is made in Finnish
+- **THEN** it has the withdrawal form once, with the order date `10.2.2027`
 
 ### Requirement: Managing the subscription
 For a user with a paid subscription, the *Kotivalo Plus* card on the account page SHALL show the price and the interval, and one of:
@@ -382,7 +408,7 @@ When a user with a customer at the provider changes the account's email address 
 - **THEN** her account has the new address, and `plus.customer_email_failed` is logged
 
 ### Requirement: The seller's details
-The purchase page and the order confirmation SHALL name the seller of Kotivalo Plus: the name `Oskari Kosonen`, the business ID `3675431-4`, the postal address, the phone number, and the support address in the reader's language. With them both SHALL say that a dispute can be taken to the Consumer Disputes Board (*kuluttajariitalautakunta*), with its address `www.kuluttajariita.fi`. An address or a phone number that hasn't been given SHALL be left out, without an empty line or a placeholder; selling can't open in production then ("Where Kotivalo Plus is sold").
+The purchase page and the order confirmation SHALL name the seller of Kotivalo Plus: the name `Oskari Kosonen`, the business ID `3675431-4`, the postal address, the phone number, and the support address in the reader's language. With them both SHALL say that a dispute can be taken to the Consumer Disputes Board (*kuluttajariitalautakunta*), with its address `www.kuluttajariita.fi`. The terms of sale SHALL name the same seller ("The terms of sale"). The address and the phone number SHALL come from the deployment's settings, and production's SHALL NOT be in the public repository. An address or a phone number that hasn't been given SHALL be left out, without an empty line or a placeholder; selling can't open in production then ("Where Kotivalo Plus is sold").
 
 #### Scenario: The purchase page names the seller
 - **WHEN** Annika, without Plus and with Finnish as her language, opens `/plus`
@@ -395,6 +421,10 @@ The purchase page and the order confirmation SHALL name the seller of Kotivalo P
 #### Scenario: A missing phone number leaves no gap
 - **WHEN** the seller has no phone number, and the order confirmation is made
 - **THEN** the confirmation has no line or label for a phone number
+
+#### Scenario: The seller's address and phone number aren't in the repository
+- **WHEN** production's settings in the repository are read
+- **THEN** they have no address and no phone number of the seller, only the names of the two secrets that hold them
 
 ### Requirement: A refund that fails later
 A refund that the payment provider first accepted can fail afterwards. When a signed event about a refund arrives at `POST /api/stripe/webhook`, Kotivalo SHALL read the refund from the provider, never from the event's own content. When it has failed or been cancelled:
@@ -424,4 +454,41 @@ A refund that hasn't failed SHALL change nothing. When the refund can't be read,
 #### Scenario: The same failure twice
 - **WHEN** two signed events arrive about the same failed refund
 - **THEN** both are answered 200, and the purchase's withdrawal is still recorded and isn't recorded as refunded
+
+### Requirement: The terms of sale
+The terms of use (`/terms`) SHALL have a section *Kotivalo Plussan myyntiehdot*, at the anchor `myyntiehdot` in every language, followed by the withdrawal instructions and the withdrawal form at the anchor `peruuttaminen`. The terms of sale SHALL state:
+- the seller ("The seller's details")
+- that what Kotivalo Plus includes is told on the purchase page and in the order confirmation, that Plus starts when the payment is confirmed, and that Kotivalo needs an up-to-date browser and a connection
+- that the price is the one shown on the purchase page and in the order confirmation, and that the price of a paid period doesn't change; the terms SHALL NOT name an amount
+- when the price of a running subscription can be raised: only when the listed costs of providing Kotivalo Plus rise (hosting, AI, email and payment services, and value added tax or another tax on the sale), by no more than the rise and at most 10 % a year; that the price is lowered when those costs fall substantially; that a change and its reason are told by email at least a month ahead and take effect at the next renewal at the earliest; and that the buyer can end the subscription before it
+- that the price is paid by card in advance, that the renewal is charged to the same card, and that a failed renewal is tried again while Plus stays, until the subscription ends
+- that the subscription continues until it is ended, how to end it, that Plus then stays until the end of the paid period without a refund of the unused time, and that deleting the account ends it at once
+- the right to withdraw within 14 days with a full refund
+- that the seller has a statutory liability for defects in the service, and what the buyer can claim
+- the reasons for which Kotivalo Plus can be changed, among them lowering the daily limits of the AI features when the costs of using AI rise substantially, that a change costs the buyer nothing, and that a change that harms the use more than slightly is told by email at least 30 days ahead and lets the buyer cancel the contract within 30 days of the notice or the change, whichever is later
+- that a buyer who doesn't accept a new version of the terms can cancel the contract by writing to the support address before deleting the account, and gets the refund also when the account is already deleted
+- that the price of the unused time is refunded when the buyer cancels for these reasons, when Kotivalo or Kotivalo Plus is closed down, and when the operator closes the account
+- where a dispute can be taken: consumer advice and the Consumer Disputes Board
+
+The withdrawal instructions and the form SHALL follow the models of the Ministry of Justice's decree 110/2014, and the instructions SHALL name *Peruuta osto* on the account page as the way to withdraw online.
+
+#### Scenario: Reading the terms of sale
+- **WHEN** a visitor who is not signed in, with Finnish as the language, opens `/terms`
+- **THEN** the page has the heading *Kotivalo Plussan myyntiehdot* with `Oskari Kosonen`, `3675431-4`, the reasons for which the price of a running subscription can be raised, and the statutory liability for defects
+
+#### Scenario: The withdrawal form can be read before buying
+- **WHEN** a visitor with Finnish as the language opens `/terms#peruuttaminen`
+- **THEN** the withdrawal instructions are in view, with *Peruuta osto*, and the form *Peruuttamislomake* follows them with the seller's name and no order date
+
+#### Scenario: The terms limit a price rise
+- **WHEN** a visitor with Finnish as the language opens `/terms#myyntiehdot`
+- **THEN** the terms of sale say that a rise is at most 10 % a year, is told by email at least a month ahead, and that the buyer can end the subscription before it
+
+#### Scenario: The terms of sale in Swedish
+- **WHEN** a visitor whose language is `sv` opens `/terms#myyntiehdot`
+- **THEN** the terms of sale are in Swedish
+
+#### Scenario: The terms name no amount
+- **WHEN** the terms of use are read in Finnish, Swedish and English
+- **THEN** none of them has the price of a year or a month
 

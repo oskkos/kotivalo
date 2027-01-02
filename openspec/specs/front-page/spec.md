@@ -14,7 +14,7 @@ A visitor who is not signed in and opens `/` SHALL get the front page with statu
 - what it does: flats and tenants, rent payments, charges, income and expenses with receipts, ownership shares, and each owner's form 7H figures
 - screenshots of the app from `public/screenshots/`, each with an alternative text
 - what is coming, without dates: a view of their own for tenants (the rent, payments, fault reports and documents) and the new tenant form filled in from the lease
-- the free tier (recording on one flat) and Kotivalo Plus (more flats, reminders, more storage), without a price, with a link to the guide's Kotivalo Plus page in the page's language
+- the free tier (recording on one flat) and Kotivalo Plus (more flats, reminders, more storage), with its price by the year and by the month while it can be bought ("Where Kotivalo Plus is sold") and without a price otherwise, with a link to the guide's Kotivalo Plus page in the page's language
 - a link to the user guide in the page's language, and the links to the privacy notice and the terms ("Links to the privacy notice and the terms")
 
 The page SHALL load no account data and call no server function that needs a session. It SHALL use the `page` column width on wide screens and follow the colour scheme as the sign-in page does.
@@ -42,6 +42,14 @@ The page SHALL load no account data and call no server function that needs a ses
 #### Scenario: Opening the demo from the front page
 - **WHEN** a visitor opens the Finnish front page
 - **THEN** the link _Kokeile demoa_ under the sign-in button points to `https://demo.kotivalo.app/?language=fi`
+
+#### Scenario: The price on the front page
+- **WHEN** a visitor with Finnish as the language opens `/`, and Kotivalo Plus can be bought
+- **THEN** the section on the free version and Kotivalo Plus has `49,00 €` a year and `4,90 €` a month
+
+#### Scenario: No price while nothing is sold
+- **WHEN** a visitor opens `/`, and `PLUS_SALES` is `closed`
+- **THEN** the section on the free version and Kotivalo Plus has no price
 
 ### Requirement: The flats list stays at the root address for signed-in users
 A signed-in user who opens `/` SHALL get the flats list, as before this change, with the same checks as every signed-in page: a reset language reloads the page, a user without a display name is sent to `/welcome`, and a user who hasn't accepted the current terms is sent to `/accept-terms`. The server SHALL decide which page to render from the session before rendering, so a signed-in user SHALL NOT see the front page, even for a moment. The installed app's `start_url` SHALL stay `/`.

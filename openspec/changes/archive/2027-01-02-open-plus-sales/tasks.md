@@ -59,5 +59,5 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 
 ## 8. Archive
 
-- [ ] 8.1 CI green on the last push.
-- [ ] 8.2 `openspec archive open-plus-sales` as the PR's last commit, with the Purpose of `plus-subscription` corrected: selling is open in production.
+- [x] 8.1 CI green on the last push.
+- [x] 8.2 `openspec archive open-plus-sales` as the PR's last commit, with the Purpose of `plus-subscription` corrected: selling is open in production.

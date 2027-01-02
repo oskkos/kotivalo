@@ -8,9 +8,10 @@ Kotivalo SHALL have a privacy notice, _Tietosuojaseloste_, at `/privacy`. Anyone
 
 The notice SHALL state:
 - the controller, Oskari Kosonen, with the support address in the reader's language as the contact
-- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, whether receipts and charge invoices are read with AI, the newest entry of what is new in the app that the user has seen, the push subscriptions of the devices with notifications on, which get both reminders and change notifications, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), a tenancy's rent account and its holder's name and the tenancy's reference number (seen by everyone with access to the flat, and printed on the rent invoices given to the tenant), the readings of charge invoices and the summaries of housing company papers, which may name people, stored with their documents (seen by those who may record on the flat), the building's contacts and notes of a flat, which may name a contact person with a phone number and an email address (seen by everyone with access to the flat), and the flats' data the user records
+- the personal data collected, why, and the legal basis: email address, display name, language and appearance, whether the user has Kotivalo Plus and which flat they keep active on the free tier, a purchase of Kotivalo Plus (the ids at the payment provider, the status, the price, the interval, the dates, and a withdrawal and its refund) and the vouchers of purchases and refunds in the bookkeeping, whether a member has recording rights on a flat shared with them (seen by everyone with access to the flat), whether email reminders are on, whether receipts and charge invoices are read with AI, the newest entry of what is new in the app that the user has seen, the push subscriptions of the devices with notifications on, which get both reminders and change notifications, sessions, logs, the emails and notifications sent and the record of reminders sent, the change history of the flats Plus covers (who changed what in a flat and when, seen by everyone with access to the flat), a tenancy's rent account and its holder's name and the tenancy's reference number (seen by everyone with access to the flat, and printed on the rent invoices given to the tenant), the readings of charge invoices and the summaries of housing company papers, which may name people, stored with their documents (seen by those who may record on the flat), the building's contacts and notes of a flat, which may name a contact person with a phone number and an email address (seen by everyone with access to the flat), and the flats' data the user records
 - how long each is kept:
   - account data until the user deletes the account
+  - a purchase's data in the app until the account is deleted, and the vouchers of purchases and refunds six years from the end of the year in which the accounting period ended, at the payment provider and in the bookkeeping, also after the account is deleted
   - a tenancy's rent account, holder's name and reference number as long as the tenancy is kept, as the flats' other data
   - a device's push subscription until the user turns it off, signs out on the device, changes the account's email address on another device, the push service reports it gone, or the account is deleted
   - logs 7 days
@@ -21,9 +22,10 @@ The notice SHALL state:
   - backups 30 days, including data deleted in the app
 - the recipients:
   - Cloudflare, for hosting, the database and the files, in the EU jurisdiction
-  - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, and reminders with the flat's address, the tenant's name, amounts and dates, stored in the United States for 30 days
+  - Resend, for the app's emails: sign-in, deletion and email change codes, the notice to the old address when the account's email address is changed, which names the new address, sharing invitations with the inviter's name and address and the invitee's address, reminders with the flat's address, the tenant's name, amounts and dates, the order confirmation of Kotivalo Plus with the price, the interval and dates, and the confirmation of a withdrawal with the name given on the notice, the notice's time, the purchase date and the price, stored in the United States for 30 days
   - the push service of the user's browser (Google, Apple, Mozilla or Microsoft), which delivers a reminder or change notification encrypted so that it can't read it; a reminder notification shows the reminder's kind and the flat's address, and a change notification the display name of the person who changed the flat's data, the kind of change and the flat's address, on the devices of the others with access to the flat, also on their lock screens
   - Mistral AI (France), for reading a receipt, an invoice or a charge invoice on Kotivalo Plus: the file's image or PDF, which may show names, addresses and the last digits of a payment card, processed in data centres in the EU or the EEA, not kept after the reading and not used to train models. The file is sent when it is chosen, also when the entry or the document is never saved. Also for answering a tax question on Kotivalo Plus: the question as the user wrote it, on the same terms; Kotivalo stores neither the question nor the answer
+  - Stripe, for the payments, subscriptions, receipts and refunds of Kotivalo Plus: the user's email address, language and random user id, sent when the user goes to pay, the new email address when the user changes it later, and the card's details, which the user gives on Stripe's own page and Kotivalo doesn't see. Stripe acts for Kotivalo, and as a controller of its own when it prevents fraud, meets its legal duties and passes the payment to the banks
 - the basis of the transfer to the United States: the EU–US Data Privacy Framework, with the standard contractual clauses as a fallback
 - the user's rights:
   - _Lataa tiedot_ and _Poista tili_ on the account page
@@ -92,11 +94,16 @@ The notice SHALL state:
 - **WHEN** a visitor whose language is `fi` opens `/privacy`
 - **THEN** the account's data in the notice includes which of the app's news the user has seen last
 
+#### Scenario: The privacy notice names the purchases and Stripe
+- **WHEN** a visitor with Finnish as the language opens `/privacy`
+- **THEN** the collected data includes the purchase of Kotivalo Plus, the recipients include Stripe with the email address and the card's details given on its own page, Resend's emails include the order confirmation and the confirmation of a withdrawal with what they show, and the vouchers are kept six years, also after the account is deleted
+
 ### Requirement: The terms of use
 Kotivalo SHALL have terms of use, _Käyttöehdot_, at `/terms`. Anyone SHALL be able to read them without signing in. They SHALL be in the reader's language and SHALL show their version's date.
 
 The terms SHALL state:
-- the service has a free tier and is provided as is, without warranty
+- the service has a free tier, which is provided as is, without warranty, and Kotivalo Plus, to which the statutory liability for defects applies
+- the terms of sale of Kotivalo Plus ("The terms of sale")
 - the free tier's limits: data is recorded on one flat, and receipts and documents take up to 100 MB; Kotivalo Plus has no flat limit and 5 GB
 - over the limits, the other flats stay readable and their data, form 7H figures and export keep working, but nothing new can be recorded on them; nothing is deleted
 - the tax figures are an aid, and the user is responsible for their own tax return
@@ -107,7 +114,7 @@ The terms SHALL state:
 
 The terms SHALL include processor terms for the personal data a user records about other people, such as tenants:
 - the user is the controller
-- Kotivalo processes the data only to provide the service, through the subprocessors named in the privacy notice
+- Kotivalo processes the data only to provide the service, through the subprocessors named in the privacy notice: Cloudflare, Resend and Mistral AI
 - a flat's data and documents are visible to everyone with access to the flat, members with a 0 % share included
 - an owner may give a member recording rights; such a member records the tenants' data on the owners' behalf, and the owners stay the controllers
 - the user decides what to store and for how long, with a suggested retention of about six years after a tenancy ends, for tax audits
@@ -136,6 +143,14 @@ The terms SHALL include processor terms for the personal data a user records abo
 #### Scenario: The terms state that a tax answer is not advice
 - **WHEN** a visitor with Finnish as the language opens `/terms`
 - **THEN** the terms state that an answer to a tax question is made with AI, can be wrong, isn't tax advice and is to be checked from the Tax Administration's guidance
+
+#### Scenario: Only the free version is provided as is
+- **WHEN** a visitor with Finnish as the language opens `/terms`
+- **THEN** the section on liability says that the free version is provided as is, and that the statutory liability for defects applies to Kotivalo Plus
+
+#### Scenario: The processor terms name the providers
+- **WHEN** a visitor with Finnish as the language opens `/terms`
+- **THEN** the processor terms name Cloudflare, Resend and Mistral AI
 
 ### Requirement: Links to the privacy notice and the terms
 The privacy notice and the terms SHALL be linked:
@@ -213,16 +228,18 @@ A signed-in user with a display name who hasn't accepted the current terms versi
 - users who signed up before terms existed
 - users who accepted an earlier version
 
-There are three exceptions, so a user who doesn't accept can still use their data rights:
+There are four exceptions, so a user who doesn't accept can still use their data rights and withdraw from a purchase:
 - the account page `/account`
 - the page `/account/delete`
 - the page `/account/email`
+- the page `/plus/withdraw` ("Withdrawing from the purchase")
 
 The acceptance page SHALL:
 - say that the terms have changed
 - link to the terms and the privacy notice
 - have the button _Hyväksy käyttöehdot_
 - have a link to the account page
+- say that a user who has bought Kotivalo Plus and doesn't accept writes to the support address before deleting the account, to get the price of the unused time back, and that the purchase can be withdrawn from on the account page within 14 days of buying, with the whole payment back
 
 Accepting SHALL store the current version and the time, and SHALL take the user to the page they were going to, or to `/`. A user who has accepted the current version and opens `/accept-terms` SHALL be redirected to `/`. A change to the privacy notice alone SHALL NOT ask anyone to accept again.
 
@@ -249,6 +266,14 @@ Accepting SHALL store the current version and the time, and SHALL take the user 
 #### Scenario: The email address can be changed without accepting
 - **WHEN** Annika hasn't accepted the current version and opens `/account/email`
 - **THEN** the page _Vaihda sähköpostiosoite_ opens, and she isn't sent to `/accept-terms`
+
+#### Scenario: Withdrawing without accepting the new terms
+- **WHEN** Annika has bought Kotivalo Plus today, hasn't accepted the current version, and selects *Peruuta osto* on `/account`
+- **THEN** `/plus/withdraw` opens, she isn't sent to `/accept-terms`, and she can confirm the withdrawal
+
+#### Scenario: The acceptance page tells a buyer how to get the refund
+- **WHEN** Annika, with Finnish as the language, hasn't accepted the current version and opens `/`
+- **THEN** the acceptance page says to write to `tuki@kotivalo.app` before deleting the account to get the price of the unused time back
 
 ### Requirement: The privacy notice names what the browser keeps on the device
 The privacy notice's paragraph on cookies SHALL also say what Kotivalo keeps in the browser's own storage on the device. Two things are kept there and not sent to Kotivalo: the day the install card was dismissed ("The install card on the flats list") and the flat last chosen in the new entry form. A language chosen before signing in is kept until the user signs in or closes the tab, and the notice SHALL say that it is sent to Kotivalo with the sign-in. The notice SHALL say that the open demo keeps the chosen role in a cookie until the browser is closed, and that what is typed in the demo is not saved. It SHALL still say that there is no analytics or advertising.
