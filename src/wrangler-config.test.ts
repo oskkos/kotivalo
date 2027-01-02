@@ -298,8 +298,8 @@ describe('Where Kotivalo Plus is sold', () => {
   const read = (path: string) =>
     readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 
-  test('Selling is closed in production', () => {
-    expect(wranglerConfig().env.production.vars.PLUS_SALES).toBe('closed')
+  test('Selling is open in production', () => {
+    expect(wranglerConfig().env.production.vars.PLUS_SALES).toBe('open')
   })
 
   test("Production is connected to Stripe with a product that isn't staging's", () => {

@@ -86,7 +86,7 @@ export async function endSubscription(page: Page): Promise<void> {
   await waitForHydration(page)
 }
 
-/** Closes selling for every request of the page, as in production for now. */
+/** Takes the payment provider away for every request of the page. */
 export async function closeSelling(page: Page): Promise<void> {
   await page.setExtraHTTPHeaders({ 'x-test-payments': 'off' })
 }

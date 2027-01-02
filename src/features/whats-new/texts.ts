@@ -12,6 +12,10 @@ interface EntryTexts {
 
 export const TEXTS: Record<BigId, EntryTexts & { title: () => string }> &
   Record<Exclude<EntryId, BigId>, EntryTexts> = {
+  'buy-plus': {
+    title: () => m.whats_new_buy_plus_title(),
+    text: () => m.whats_new_buy_plus_text(),
+  },
   'rent-increase': {
     title: () => m.whats_new_rent_increase_title(),
     text: () => m.whats_new_rent_increase_text(),

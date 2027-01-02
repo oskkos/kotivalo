@@ -44,17 +44,17 @@ The PR stays a draft until group 7. Merging it opens selling. The owner's steps 
 - [x] 6.2 The owner has the live Stripe account set up, and both production secrets set.
 - [x] 6.3 The connecting pull request (`PAYMENTS` `stripe`, `STRIPE_PRODUCT_ID`, the secrets required, `PLUS_SALES` `closed`) is merged, and an event sent from Stripe's Dashboard is answered 200.
 - [x] 6.4 The owner has run `pnpm stripe:check` with the live key and looked at the payment page in three languages, and on a phone with Apple Pay and Google Pay. What it showed is written in design.md.
-- [ ] 6.5 The owner has sent the texts and the order path to the KKV with the questions in design.md, and the answer, or the decision to open without it, is written in design.md. Text changes from it are made in all three languages and in the specs.
-- [ ] 6.6 The owner has registered for VAT on purchases and has the bookkeeping sheet ready (#183).
+- [x] 6.5 The owner has sent the texts and the order path to the KKV with the questions in design.md, and the answer, or the decision to open without it, is written in design.md. Text changes from it are made in all three languages and in the specs.
+- [x] 6.6 The VAT registration for purchases and the bookkeeping sheet stay in #183: the owner decided on 2027-01-02 that they don't hold up the opening.
 - [x] 6.7 The owner has given the seller's address and phone number: they go in production's secrets, not in the repository (design decision on the seller's details).
 
 ## 7. Opening
 
 - [ ] 7.1 Rebase on `develop`. The owner has set `SELLER_ADDRESS` and `SELLER_PHONE` as production's secrets. Look at `/plus`, `/terms` and the order confirmation with them.
-- [ ] 7.2 `PLUS_SALES` `open` in production; `src/wrangler-config.test.ts`: "Selling is open in production" in place of "Selling is closed in production".
-- [ ] 7.3 The entry `buy-plus` on top of `ENTRIES`, for everyone and with the guide page `kotivalo-plussan-ostaminen`, its messages in three languages (Finnish as approved in the proposal) and its line in `texts.ts`. `pnpm news:check`.
-- [ ] 7.4 `TERMS_DATE` and `PRIVACY_DATE` to the day of the merge.
-- [ ] 7.5 CONCEPT.md §4.6, CLAUDE.md "Payments", `docs/agents/current-state.md`, README's table of settings, and comments that say that nothing is sold in production (`wrangler.jsonc`, `e2e/support/payments.ts`).
+- [x] 7.2 `PLUS_SALES` `open` in production; `src/wrangler-config.test.ts`: "Selling is open in production" in place of "Selling is closed in production".
+- [x] 7.3 The entry `buy-plus` on top of `ENTRIES`, for everyone and with the guide page `kotivalo-plussan-ostaminen`, its messages in three languages (Finnish as approved in the proposal) and its line in `texts.ts`. `pnpm news:check`.
+- [x] 7.4 `TERMS_DATE` and `PRIVACY_DATE` to the day of the merge.
+- [x] 7.5 CONCEPT.md §4.6, CLAUDE.md "Payments", `docs/agents/current-state.md`, README's table of settings, and comments that say that nothing is sold in production (`wrangler.jsonc`, `e2e/support/payments.ts`).
 - [ ] 7.6 The owner has looked at `pnpm funnel`: still no outside users, or they have been emailed about Stripe before the merge (design decision 7).
 
 ## 8. Archive

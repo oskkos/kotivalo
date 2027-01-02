@@ -21,6 +21,13 @@ export type Entry =
 
 export const ENTRIES = [
   {
+    id: 'buy-plus',
+    month: '2027-01',
+    size: 'big',
+    plus: false,
+    guide: 'kotivalo-plussan-ostaminen',
+  },
+  {
     id: 'rent-increase',
     month: '2026-12',
     size: 'big',

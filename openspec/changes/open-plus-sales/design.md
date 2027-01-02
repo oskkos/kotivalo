@@ -192,6 +192,8 @@ The paragraph on transfers adds Stripe to the companies under the Data Privacy F
 
 Whether they comment on single texts isn't known. If they don't, or if the answer takes too long, the owner decides whether to ask a lawyer or to open.
 
+**Decided on 2027-01-02:** the owner opens selling without waiting for the KKV's answer. The questions stay open, and a text that changes because of an answer is a change of its own. The owner also decided that the VAT registration for purchases and the bookkeeping sheet (#183), the look at the Data Privacy Framework list and a last reading of the texts don't hold up the opening.
+
 ## Risks / Trade-offs
 
 - **The reading of the law is wrong somewhere** → the questions above; the full refund within 14 days and the refunds of unused time keep the cost of a mistake small. Missing withdrawal information would lengthen the withdrawal period by 12 months, so the instructions follow the decree's model.
@@ -216,6 +218,6 @@ No database change.
 
 ## Open Questions
 
-- The seller's address and phone number. They block only the last group. The KKV asks for the address of the place of business, so a post-office box may not do.
+- The seller's address and phone number: settled on 2027-01-02, in production's secrets. The KKV asks for the address of the place of business, so a post-office box may not do.
 - Which Stripe company is named in the notice: settled on 2027-01-01. Section 12 of Stripe's services agreement (modified 28.9.2026) puts Finland under Stripe Payments Europe, Limited, with Stripe Technology Europe, Limited as an additional party for regulated financial services. The data processing agreement (28.9.2026) has Stripe as a processor for its services and a controller of its own for fraud monitoring, anti-money-laundering and know-your-customer duties, with transfers to Stripe, LLC; Stripe, LLC states that it is certified under the Data Privacy Framework (its policy of 28.4.2026; the Department of Commerce's list was not opened). The live account's agreement is still worth a look.
 - Whether Stripe's receipts show the seller's address and that the price has no VAT (#183). It is looked at in the sandbox and set in the account's invoice settings.
