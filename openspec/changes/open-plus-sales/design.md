@@ -111,6 +111,8 @@ It runs against the sandbox first. The pure part (what is wrong with the setting
 
 The live key is a restricted one with only the permissions the calls need; the sandbox run uses a restricted key with the same ones, so that a missing permission shows there.
 
+**What the live run showed (2027-01-02):** the product, the portal's settings and the webhook endpoint have nothing wrong, and the payment page opens with the live key. The owner looked at it in the three languages and on a phone with a wallet, and at the seller's name, without paying. The account's own details weren't read, as the key has no _Accounts_ read, so the owner looked at them in the Dashboard. Before it, the live endpoint answered 200 to a signed `customer.created` event, added to its events for the trial.
+
 ### 10. The price on the front page follows `PLUS_SALES`
 
 The visitor's page asks `plusForSale` through a server function that needs no session. With selling closed again the price goes away, as the buttons do.
